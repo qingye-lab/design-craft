@@ -1,0 +1,8 @@
+interface:
+  display_name: "Design Craft"
+  short_description: "Cross-platform UI craft, expressive invention & deterministic audit"
+  brand_color: "#C4361C"
+  default_prompt: "Use $design-craft to design, build, or critique UI across Web, iOS, macOS, or WeChat Mini Program."
+
+policy:
+  allow_implicit_invocation: true
