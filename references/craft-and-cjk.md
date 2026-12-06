@@ -2,14 +2,14 @@
 
 Load ONLY when designing visual systems, CJK typography/copy, interactive controls, tables, forms, charts, or AI-native UI.
 
-## 1. Color Physics & Surface Craft (Mode-Aware — Never Reuse Preset Hexes)
+## 1. Color Physics & Surface Craft (Mode-Aware)
 
 - **OKLCH Hue Shifting**: Never build tints/shades by lightness alone (light yellows turn muddy; light greens turn grey). Shift lighter tints slightly toward **yellow/cyan** and deeper shades toward **blue/violet**.
-- **Chroma by Mode**:
-  - *Operate / Read*: keep near-white grounds (`L 0.96–0.99`) and dark grounds (`L 0.11–0.19`) at `C ≤ 0.015`, and limit peak chroma accents to `≤ 3–5%` of pixels.
+- **Hue Source & Chroma by Mode**:
+  - *Operate / Read*: **hue must earn a source** (existing brand, explicit user intent, or semantic status) — otherwise stay neutral (achromatic monochrome is a first-class choice; never invent an accent color from a project name). As situational heuristics, keep near-white grounds (`L 0.96–0.99`) and dark grounds (`L 0.11–0.19`) at `C ≤ 0.015`, and keep peak chroma accents restrained (`~3–5%` of pixels).
   - *Persuade / Experience*: **saturated color-field grounds, rich film/lacquer darkrooms, and bold color blocking are fully unlocked** whenever color harmony and WCAG AA contrast hold.
 - **Coherent Dual-Theme Craft**:
-  - Separate small accent *text* luminance (which must lift in dark mode for AA readability) from solid brand *CTA fills* so primary buttons keep one unified brand color + ink pairing across light, dark, and hero surfaces.
+  - Separate small accent *text*, focus rings, and carets (which must lift in dark mode for AA readability / `≥ 3:1` non-text visibility) from solid brand and destructive *CTA fills* so primary and danger buttons pass AA across light, dark, and hero surfaces.
   - *Light surfaces*: Ban muddy Ghost Cards (`grey border + wide soft blur`). Separate layers via tonal steps, architectural `1px` hairlines, dramatic color blocks, or crisp optical micro-edges (`0 0 0 1px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04)`). Reserve layered drop shadows strictly for floating overlays.
   - *Dark surfaces*: Elevate with lighter surface steps + subtle **1px top specular rim** (`inset 0 1px 0 rgba(255,255,255,0.07)`) and off-white ink (`#E6E8E6–#EEF0F2`, never raw `#FFF` on `#000` on Web; on iOS follow Apple semantic tokens). Add `inset 0 0 0 1px rgba(0,0,0,0.08)` on light-edge media.
 - **Shape & Radius Lock**: Commit to ONE coherent geometry system per project (editorial sharp `0–4px`, precision tools `6–12px`, tactile/playful `14–24px`, or sculptural pills). Nested corners obey `innerRadius = max(0, outerRadius - padding)`.
@@ -30,12 +30,13 @@ Load ONLY when designing visual systems, CJK typography/copy, interactive contro
 - **State Stability & Quiet Idle Defaults**:
   - Top-anchor shared headers & tab bars (`align-items: start`); keep per-tab controls inside the tab's stage; headers own their `border-bottom` permanently.
   - **Quiet idle state**: Avoid decorative "all systems normal" noise — leave status slots quiet unless operational status is genuinely needed, loading is active, unresolved errors need action (in a reserved slot with `0px` list displacement), or a brief self-clearing recovery confirmation applies.
-  - **Empty State**: **`1` concise neutral line; add `1` CTA only when a real action is available and permitted** (`≤ 40%` void).
+  - **Empty State**: **`1` concise neutral line; add `1` CTA only when a real action is available and permitted** (avoid barren void without stretching empty containers).
+- **Data-Fit Layout Selection**: Choose single-column open view, inline expansion, progressive disclosure, or list + detail by task frequency, typical record count, and whether detail adds real decision value beyond the row. Never duplicate the same counts across multiple zones just to fill canvas space.
 - **L0–L4 Overlay Ladder**: `L0 Inline/Reserved Slot` → `L1 Global Top Banner (outside lists)` → `L2 Toast (5s Undo) / Drawer` → `L3 Form Dialog` → `L4 AlertDialog` (irreversible only). Prefer **Undo over Confirm** (only when state/API genuinely supports reversible undo).
 
 ## 4. Tables, Forms, Data Viz & AI-Native UI
 
-- **Tables**: Left-align text, **right-align numbers/dates/currencies** (`tabular-nums`), matching header alignment. Keep concise tags in a dedicated single-line column (`36–46px` rows). Remove empty trailing action columns so the final column sits **flush right**. No heavy Web zebra striping (`1px` horizontal rules only).
+- **Tables**: Left-align text, **right-align numbers/dates/currencies** (`tabular-nums`), matching header alignment. Keep concise tags in a dedicated single-line column (typical compact row height `36–46px`) and anchor repeated timestamps/statuses on shared column edges so variable-width badges never misalign columns. Remove empty trailing action columns so the final column sits **flush right**. No heavy Web zebra striping (`1px` horizontal rules only).
 - **Forms**: Single-column (`max-width: 640–740px`), labels above inputs, WCAG 1.4.11 `≥ 3:1` input boundaries + `:focus-visible`. Validate on blur/submit, clear errors on input, never wipe user input on failure. Mark only the minority (`选填`).
 - **Data Viz**: Max 1 lead KPI (`≥ 1.3×` siblings), `≤ 4` hues (Small Multiples for `5+` series), direct labels over distant legends, bars from `Y = 0`, avoid smooth cubic splines on discrete analytical data and pie/donut charts `> 4` slices.
 - **AI-Native UI**: Pause auto-scroll on upward scroll + `回到底部`; collapse tool calls into 1 expandable user-verb line; cite verified tool outputs separately from inference; provide direct follow-up actions (`应用` / `复制` / `重试`) and 3–4 realistic starter prompts.
