@@ -35,4 +35,4 @@ Load ONLY when designing, tuning, or auditing animations, transitions, gestures,
 
 ## 4. Feel Verification
 
-Scrub at **10%–25% speed** (DevTools Animations panel or slow-mo toggle) to catch crossfade ghosts and wrong origins; spam-click mid-flight to verify smooth reversal; verify `prefers-reduced-motion` and `@media (hover: hover)` touch hygiene.
+Scrub at **10%–25% speed** (e.g., DevTools Animations panel, iOS Simulator Slow Animations, or a slow-mo toggle) to catch crossfade ghosts and wrong origins; spam-click mid-flight to verify smooth reversal; verify `prefers-reduced-motion` and `@media (hover: hover)` touch hygiene.
