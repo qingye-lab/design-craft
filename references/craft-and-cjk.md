@@ -2,15 +2,17 @@
 
 Load ONLY when designing visual systems, CJK typography/copy, interactive controls, tables, forms, charts, or AI-native UI.
 
-## 1. Color Physics & Surface Craft (Mode-Aware)
+Every number and recipe here is a starting default. What the person asked for and the project's own system override it.
+
+## 1. Color Physics & Surface Craft
 
 - **OKLCH Hue Shifting**: Never build tints/shades by lightness alone (light yellows turn muddy; light greens turn grey). Shift lighter tints slightly toward **yellow/cyan** and deeper shades toward **blue/violet**.
-- **Hue Source & Chroma by Mode**:
-  - *Operate / Read*: **hue must earn a source** (existing brand, explicit user intent, or semantic status) — otherwise stay neutral (achromatic monochrome is a first-class choice; never invent an accent color from a project name). As situational heuristics, keep near-white grounds (`L 0.96–0.99`) and dark grounds (`L 0.11–0.19`) at `C ≤ 0.015`, and keep peak chroma accents restrained (`~3–5%` of pixels).
-  - *Persuade / Experience*: **saturated color-field grounds, rich film/lacquer darkrooms, and bold color blocking are fully unlocked** whenever color harmony and WCAG AA contrast hold.
+- **Hue Source & Chroma** (what to propose by default; when the person asks for something richer or louder, follow the ask):
+  - *Tools and reading, absent other direction*: **hue must earn a source** (existing brand, explicit user intent, or semantic status) — otherwise stay neutral (achromatic monochrome is a first-class choice; never invent an accent color from a project name). As situational heuristics, keep near-white grounds (`L 0.96–0.99`) and dark grounds (`L 0.11–0.19`) at `C ≤ 0.015`, and keep peak chroma accents restrained (`~3–5%` of pixels).
+  - *Marketing and showcase, or any surface where it is asked for*: **saturated color-field grounds, rich film/lacquer darkrooms, and bold color blocking are fully unlocked** whenever color harmony and WCAG AA contrast hold.
 - **Coherent Dual-Theme Craft**:
   - Separate small accent *text*, focus rings, and carets (which must lift in dark mode for AA readability / `≥ 3:1` non-text visibility) from solid brand and destructive *CTA fills* so primary and danger buttons pass AA across light, dark, and hero surfaces.
-  - *Light surfaces*: Ban muddy Ghost Cards (`grey border + wide soft blur`). Separate layers via tonal steps, architectural `1px` hairlines, dramatic color blocks, or crisp optical micro-edges (`0 0 0 1px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04)`). Reserve layered drop shadows strictly for floating overlays.
+  - *Light surfaces*: Ban muddy Ghost Cards (`grey border + wide soft blur`). Separate layers via tonal steps, architectural `1px` hairlines, dramatic color blocks, or crisp optical micro-edges (`0 0 0 1px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04)`). By default keep layered drop shadows for floating overlays.
   - *Dark surfaces*: Elevate with lighter surface steps + subtle **1px top specular rim** (`inset 0 1px 0 rgba(255,255,255,0.07)`) and off-white ink (`#E6E8E6–#EEF0F2`, never raw `#FFF` on `#000` on Web; on iOS follow Apple semantic tokens). Add `inset 0 0 0 1px rgba(0,0,0,0.08)` on light-edge media.
 - **Shape & Radius Lock**: Commit to ONE coherent geometry system per project (editorial sharp `0–4px`, precision tools `6–12px`, tactile/playful `14–24px`, or sculptural pills). Nested corners obey `innerRadius = max(0, outerRadius - padding)`.
 
@@ -25,12 +27,13 @@ Load ONLY when designing visual systems, CJK typography/copy, interactive contro
 
 ## 3. Tactile Controls & Zero-Displacement State Containers
 
-- **4-Tier Button Grammar**: `Primary` (solid brand fill, max 1 per view/region) · `Secondary` (hue-matched soft tonal fill or raised surface — **never reuse cold-grey form-input wireframe outlines**) · `Ghost` (text + hover tint) · `Destructive` (red text/ghost in lists & settings; solid red ONLY inside final L4 confirmation dialog).
-- **Control Sizing & Segmented Tracks**: Keep desktop visual height at **`32–38px`** (`≥ 44px` on `@media (pointer: coarse)`). Shrink-wrap segmented tracks (`display: inline-flex; width: max-content; max-width: 100%`) with zero empty trailing rail.
+- **4-Tier Button Grammar**: `Primary` (solid brand fill, max 1 per view/region) · `Secondary` (hue-matched soft tonal fill or raised surface; avoid reusing cold-grey form-input outlines unless hairline borders are the product's chosen style) · `Ghost` (text + hover tint) · `Destructive` (red text/ghost in lists & settings; solid red ONLY inside final L4 confirmation dialog).
+- **Control Sizing & Segmented Tracks**: Use the project's control heights; only where none exist, start around **`28–38px`** on desktop (`≥ 44px` on `@media (pointer: coarse)`). Shrink-wrap segmented tracks (`display: inline-flex; width: max-content; max-width: 100%`) with zero empty trailing rail.
 - **State Stability & Quiet Idle Defaults**:
   - Top-anchor shared headers & tab bars (`align-items: start`); keep per-tab controls inside the tab's stage; headers own their `border-bottom` permanently.
   - **Quiet idle state**: Avoid decorative "all systems normal" noise — leave status slots quiet unless operational status is genuinely needed, loading is active, unresolved errors need action (in a reserved slot with `0px` list displacement), or a brief self-clearing recovery confirmation applies.
   - **Empty State**: **`1` concise neutral line; add `1` CTA only when a real action is available and permitted** (avoid barren void without stretching empty containers).
+- **Settings & Dialog Rows**: one item per row, name on the left, its control or actions on the right; no title, description, or footer that restates what the rows already say. A dense tool takes its sizes from what it already uses, merged into a few steps.
 - **Data-Fit Layout Selection**: Choose single-column open view, inline expansion, progressive disclosure, or list + detail by task frequency, typical record count, and whether detail adds real decision value beyond the row. Never duplicate the same counts across multiple zones just to fill canvas space.
 - **L0–L4 Overlay Ladder**: `L0 Inline/Reserved Slot` → `L1 Global Top Banner (outside lists)` → `L2 Toast (5s Undo) / Drawer` → `L3 Form Dialog` → `L4 AlertDialog` (irreversible only). Prefer **Undo over Confirm** (only when state/API genuinely supports reversible undo).
 

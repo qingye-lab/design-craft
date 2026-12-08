@@ -16,9 +16,9 @@ Load ONLY when critiquing, auditing, or diagnosing an existing UI. **Stay READ-O
 ## 2. Ordered Structural Audit (Structure Before Skin)
 
 Inspect in order (honor user scope, project `DESIGN.md` / actual component system, and accessibility/safety P0s):
-1. **Task Completion, Decision Evidence & Mode × Platform Fit**: Can users make the primary decision with the facts shown (not merely click buttons lacking context)? Does the frame fit the data density, screen mode, and native idioms? Distinguish **new regressions**, **pre-existing data/backend gaps**, and **deliberate trade-offs**.
+1. **Center, Decision Evidence & Platform Fit**: Shrink or blur the screen — is what survives what the person came for? Can users make the primary decision with the facts shown (not merely click buttons lacking context)? Does the frame fit the data density and native idioms? Distinguish **new regressions**, **pre-existing data/backend gaps**, and **deliberate trade-offs**.
 2. **Spatial Stability & Safety**: Zero page or inner-container horizontal overflow, **`0px` tab-switch chrome shift**, **`0px` list shift on error/expand**, hardware safe areas, no ghost trailing columns, and no barren Panel Void (**void is a symptom** — merge panes or change layout; stretching a container only moves the void).
-3. **Copy, Labeling & Distill Discipline**: Cut duplicate counts and narration repeating headings/CTAs while keeping group/field labels and required error/privacy/permission/accessibility cues; flag AI slogans, hanging `，` display headline breaks, and fabricated metrics.
+3. **Copy & Labeling Discipline**: Cut duplicate counts and narration repeating headings/CTAs while keeping group/field labels and required error/privacy/permission/accessibility cues; flag AI slogans, hanging `，` display headline breaks, and fabricated metrics.
 4. **IA, Overlays & States**: Clear wayfinding, L0–L4 ladder (Undo over Confirm only when truly reversible), relevant states covered without wiping user input, and overlays cleaned up across viewport resizes.
 5. **Contrast, Dual-Theme & Optical Craft**: Inspect rendered light/dark themes, active locales, and target viewports with available non-destructive tools when possible; verify AA contrast (`4.5:1` normal / `3:1` large `≥ 24px` or `≥ 18.67px` bold — including gradients, media, inputs/placeholders, focus rings, solid danger buttons, and secondary states), unified control heights/radii, single-line table columns, and shared column-edge alignment. Treat automated scripts as leads to verify, not blanket proof.
 6. **Motion & Keyboard Safety**: `0ms` high-freq actions, `< 300ms` ease-out / interruptible transitions, `:focus-visible`, verified post-key DOM state changes (`Arrow`/`Tab`/`Esc` + focus return), `prefers-reduced-motion`.
@@ -34,6 +34,6 @@ Then output **Findings First**, sorted **`P0 → P1 → P2`** by real user impac
 | `P0/P1/P2` | Concrete defect | Exact craft/eng term | Consequence | Specific structural/CSS fix | Non-destructive render/state check (distinguish observed vs. source-inferred) |
 
 Finish with:
-1. **Top 3 Highest-Leverage Fixes** (`Safety & Task Completion → Composition & Data-Fit Layout → Mode/Platform & States → Copy & Labeling → Surface/Controls → Motion`).
+1. **Top 3 Highest-Leverage Fixes** (`Safety & Task Completion → Composition & Data-Fit Layout → Platform & States → Copy & Labeling → Surface/Controls → Motion`).
 2. **Optional Trim or Regroup** (`0–2` items): Cut duplicate counts/narration first, or restore missing labels/visual anchors when an over-stripped screen lost structure (never cut required error recovery, privacy, permission, or accessibility cues).
 3. **Verification Gaps**: Disclose explicitly if live renders, dark theme, active locales, narrow viewports, native runtime, keyboard flow, or interactive states were not inspected.

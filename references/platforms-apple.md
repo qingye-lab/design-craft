@@ -1,6 +1,6 @@
 # Apple Native Platforms (iOS / iPadOS & macOS)
 
-Load ONLY when target = **iOS / iPadOS** or **macOS**. Keep brand tokens unified while strictly diverging navigation, density, and hardware chrome.
+Load ONLY when target = **iOS / iPadOS** or **macOS**. Keep brand tokens unified while strictly diverging navigation, density, and hardware chrome. These are platform defaults; an explicit choice by the person overrides one, with its cost stated.
 
 ## 1. iOS & iPadOS
 
@@ -18,7 +18,7 @@ Load ONLY when target = **iOS / iPadOS** or **macOS**. Keep brand tokens unified
 
 - **Desktop Posture & Density**: Default native Body is **`13pt` Regular** (`1.4–1.5` LH); traffic lights stay strictly **top-left**. **Inactive Window Desaturation**: background/unfocused windows MUST recede accent selections & controls to neutral grey so they never compete with the active window. On macOS 26+, gate Liquid Glass toolbar/sidebar/floating chrome with `if #available(macOS 26, *)` + material fallback, respecting Reduce Transparency and never stacking glass on glass.
 - **Native Scenes & Window Bounds**:
-  - Primary workspaces → `WindowGroup` / `DocumentGroup`; Preferences → dedicated **`Settings` (`⌘,`)** scene (never bury Settings in the sidebar); floating non-blocking tools → `UtilityWindow` (macOS 15+) or trailing **`.inspector(isPresented:)`** (`200–400pt`, **zero dimming scrim**).
+  - Primary workspaces → `WindowGroup` / `DocumentGroup`; Preferences → by default a dedicated **`Settings` (`⌘,`)** scene (do not bury Settings in the sidebar); if the person or product wants settings shown inside the window, do that and keep `⌘,`; floating non-blocking tools → `UtilityWindow` (macOS 15+) or trailing **`.inspector(isPresented:)`** (`200–400pt`, **zero dimming scrim**).
   - For **primary workspace windows**, set the **Window Sizing Triad**: `.frame(minWidth: 600, minHeight: 400)` + `.windowResizability(.contentMinSize)` + `.defaultSize(width: 900, height: 600)` (size `Settings`, `UtilityWindow`, and `MenuBarExtra` proportionally to their content).
 - **Shell, Menus & Tables**:
   - Primary navigation → **`NavigationSplitView`** (`180–300pt` translucent vibrancy sidebar; reserve `HSplitView` strictly for equal IDE panes).
@@ -28,7 +28,7 @@ Load ONLY when target = **iOS / iPadOS** or **macOS**. Keep brand tokens unified
 ## 3. Instant-Reject Cross-Platform Contamination
 
 - Porting iPhone bottom Tab Bar to macOS or forcing it onto iPadOS regular widths; hardcoding fixed tab bar heights; porting hamburger menus or hover-only controls to iOS.
-- Glass-on-glass on iOS/iPadOS/macOS 26+; dimming modals for macOS Inspectors; bright custom accents staying lit in unfocused macOS windows; missing `Settings (⌘,)` or Menu Bar commands; hardcoded font sizes breaking Dynamic Type.
+- Glass-on-glass on iOS/iPadOS/macOS 26+; dimming modals for macOS Inspectors; bright custom accents staying lit in unfocused macOS windows; no `⌘,` path to settings, or missing Menu Bar commands; hardcoded font sizes breaking Dynamic Type.
 
 ## 4. Native Verification
 

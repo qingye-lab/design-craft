@@ -11,7 +11,7 @@ Load ONLY when designing, tuning, or auditing animations, transitions, gestures,
 
 | Daily Frequency | Surfaces | Rule |
 | --- | --- | --- |
-| **100+ / day** | Shortcuts, `⌘K` palette, core nav, theme toggle, focus jumps | **`0ms` — Zero animation. Ever.** |
+| **100+ / day** | Shortcuts, `⌘K` palette, core nav, theme toggle, focus jumps | **`0ms` — no animation by default** |
 | **Tens / day** | Hover states, list nav, toggles, consecutive warm tooltips | **None or micro-only** (`100–160ms`; warm tooltips `[data-instant]` = `0ms`) |
 | **Occasional** | Modals, drawers, toasts, popovers, accordions | **Tweens `< 300ms`** (rare calm toast/sheet up to `350–400ms`; springs `0.3–0.4s`) |
 | **Rare / First-run** | Single choreographed hero entrance, completion peak | **Delight budget** (`≤ 600ms` total; never blocks input) |
@@ -25,7 +25,7 @@ Load ONLY when designing, tuning, or auditing animations, transitions, gestures,
   - `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)` — drawers & sheets
   - `linear` — constant motion ONLY (progress bars, spinners, hold-to-confirm fill).
 - **Duration & Asymmetry**: Press feedback `100–160ms` (`:active { transform: scale(0.97) }`, range `0.95–0.98`); popovers `125–200ms`; drawers/toasts `200–300ms`. **Exit = `60–70%` of enter.** Stagger `30–80ms` (max 4 steps, never blocks clickability).
-- **Springs & Expressive Physics**: Default critically damped (`SwiftUI .spring(duration: 0.35, bounce: 0)` / Web Motion `{ type: "spring", visualDuration: 0.35, bounce: 0 }`) for **Operate / utility UI**. In expressive `Persuade / Experience` artifacts (tactile objects, interactive canvases, playful controls, momentum flicks), lively spring bounce (`0.12–0.28`), pointer-reactive parallax/lighting, or real-time physics canvases are encouraged — as long as motion stays interruptible, GPU-smooth, and `prefers-reduced-motion` gated. Swipe-to-dismiss requires velocity threshold (`> 110 px/s`) + boundary rubber-banding.
+- **Springs & Expressive Physics**: Default critically damped (`SwiftUI .spring(duration: 0.35, bounce: 0)` / Web Motion `{ type: "spring", visualDuration: 0.35, bounce: 0 }`) for **utility UI**. On expressive surfaces (tactile objects, interactive canvases, playful controls, momentum flicks), or any surface where the person asks for that character, lively spring bounce (`0.12–0.28`), pointer-reactive parallax/lighting, or real-time physics canvases are encouraged — as long as motion stays interruptible, GPU-smooth, and `prefers-reduced-motion` gated. Swipe-to-dismiss requires velocity threshold (`> 110 px/s`) + boundary rubber-banding.
 - **Hard Bans**:
   - **Ban `ease-in`** on interactive UI (feels sluggish at start).
   - **Ban `scale(0)`** on popovers/menus (start from `scale(0.94–0.97)` + `opacity: 0`, `transform-origin` anchored to trigger; exit along entry edge).
