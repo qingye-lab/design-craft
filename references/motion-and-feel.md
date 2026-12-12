@@ -1,38 +1,30 @@
-# Motion, Tactile Feel & Perceived Speed
+# Motion, feedback and perceived speed
 
-Load ONLY when designing, tuning, or auditing animations, transitions, gestures, or perceived speed. Philosophy grounded in Emil Kowalski & Rauno Freiberg's interaction engineering.
+Start with the state change, not an easing curve. **What must the person notice or keep track of?** If nothing moves in their mental model, a direct update may feel better. Prefer native interaction and the product's existing motion language. These timings are starting points for custom motion.
 
-## 1. Perceived Speed Before Motion
+## Separate response from completion
 
-- **Thresholds**: `< 100ms` (press `< 50ms`) feels direct · `< 400ms` sustains flow · `1–10s` needs geometry-matched Skeleton Screen (zero CLS) or determinate progress · `> 10s` runs async with cancel.
-- **Zero-Wait Mechanics**: Use **Optimistic UI** (`0ms` local reflection, clean rollback on failure), **SWR** (cached paint at `0ms` + background refresh), **Prefetch on Intent** (`80ms` hover dwell or `pointerdown`), and **Animate the Result, Not the Wait**.
+Respond on press; commit on the appropriate activation event. Aim for perceptible feedback within about 100ms, without waiting for a transition or request. Keep the control, selection and input stable. Showing “Saving…” is not the same as showing “Saved”.
 
-## 2. Frequency-Gating Matrix (Check Before Animating Anything)
+- For a brief wait, keep useful content visible; avoid flashing a skeleton. For a longer unknown load, use geometry-matched placeholders only if the structure is known. For measurable work, show real progress. For background work give a reliable place to find the outcome.
+- Refresh cached results only when they still belong to this user and query. Mark stale data where it affects a decision. Prefetch only safe, permitted reads with reasonable cost. Never trigger a write on hover or pointer-down just to feel fast.
+- For payments, publication, access changes or externally visible actions, wait for confirmation before declaring success. Retry, cancellation and rollback must reflect real capabilities. See [states-and-flows.md](states-and-flows.md) for delayed or ambiguous outcomes.
 
-| Daily Frequency | Surfaces | Rule |
+## Spend time in proportion to value
+
+| Use | Starting treatment | What to preserve |
 | --- | --- | --- |
-| **100+ / day** | Shortcuts, `⌘K` palette, core nav, theme toggle, focus jumps | **`0ms` — no animation by default** |
-| **Tens / day** | Hover states, list nav, toggles, consecutive warm tooltips | **None or micro-only** (`100–160ms`; warm tooltips `[data-instant]` = `0ms`) |
-| **Occasional** | Modals, drawers, toasts, popovers, accordions | **Tweens `< 300ms`** (rare calm toast/sheet up to `350–400ms`; springs `0.3–0.4s`) |
-| **Rare / First-run** | Single choreographed hero entrance, completion peak | **Delight budget** (`≤ 600ms` total; never blocks input) |
+| Typing, focus, shortcuts, repeated navigation | Immediate, often 0ms | No queued reveals; the next input works immediately. |
+| Hover, press, toggle, selection | Direct feedback or a 100–160ms change in tone or position | Distinguish hover from selection. Don't shrink small text or displace neighboring targets. |
+| Menu, popover, drawer, sheet | About 125–200ms for a small layer, 200–300ms for larger travel | Originate near the trigger, leave along a comprehensible path. Try a shorter exit. |
+| Direct manipulation | Follow the hand; settle on release | Preserve grab offset, boundaries, velocity and interruption. Provide an alternative to dragging. |
+| A rare reveal or expressive moment | Choreograph the subject, not every sibling | Deliver a legible still composition immediately. Don't delay input or replay a first-run sequence on routine returns. |
 
-## 3. Curves, Physics & Hard Bans
+## Tune the transition
 
-- **Custom Easing Tokens** (never leave weak CSS defaults):
-  - `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)` — entrances & exits
-  - `--ease-expo: cubic-bezier(0.16, 1, 0.3, 1)` — larger editorial reveals
-  - `--ease-in-out: cubic-bezier(0.76, 0, 0.24, 1)` — on-screen A → B travel
-  - `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)` — drawers & sheets
-  - `linear` — constant motion ONLY (progress bars, spinners, hold-to-confirm fill).
-- **Duration & Asymmetry**: Press feedback `100–160ms` (`:active { transform: scale(0.97) }`, range `0.95–0.98`); popovers `125–200ms`; drawers/toasts `200–300ms`. **Exit = `60–70%` of enter.** Stagger `30–80ms` (max 4 steps, never blocks clickability).
-- **Springs & Expressive Physics**: Default critically damped (`SwiftUI .spring(duration: 0.35, bounce: 0)` / Web Motion `{ type: "spring", visualDuration: 0.35, bounce: 0 }`) for **utility UI**. On expressive surfaces (tactile objects, interactive canvases, playful controls, momentum flicks), or any surface where the person asks for that character, lively spring bounce (`0.12–0.28`), pointer-reactive parallax/lighting, or real-time physics canvases are encouraged — as long as motion stays interruptible, GPU-smooth, and `prefers-reduced-motion` gated. Swipe-to-dismiss requires velocity threshold (`> 110 px/s`) + boundary rubber-banding.
-- **Hard Bans**:
-  - **Ban `ease-in`** on interactive UI (feels sluggish at start).
-  - **Ban `scale(0)`** on popovers/menus (start from `scale(0.94–0.97)` + `opacity: 0`, `transform-origin` anchored to trigger; exit along entry edge).
-  - **Ban `transition: all`** and **ban `@keyframes` on reversible interactive toggles** (restarts from 0 mid-flight instead of reversing cleanly — use CSS `transition`, WAAPI, or springs; continuous ambient loops like shimmer/spinners exempt when reduced-motion gated).
-  - Animate GPU-composited props only (`transform`, `opacity`, `clip-path`). Never mutate inherited CSS vars on a container during drag (set `element.style.transform` directly). Keep `filter: blur() ≤ 20px`. Give nested hover submenus `80–180ms` safe-triangle grace.
-  - Under `prefers-reduced-motion: reduce`, remove travel/zoom and keep subtle opacity (`160–200ms linear`).
+- Map the object across states: where was it, where is it going, and what stays fixed? For an expanded row preserve its anchor. Keep shared headers in place during tab changes. A fade must not conceal a jump in target position.
+- Try a quick deceleration for an entrance (`cubic-bezier(.22,1,.36,1)`), a curved acceleration and deceleration for visible travel, or a well-damped native spring to settle a release. Add overshoot only when it expresses weight or play. Don't transplant gesture thresholds between platforms.
+- For reversible controls, animate from the current presentation, not from a hardcoded start. On the Web, transition named properties, usually `transform` and `opacity`. Use an interruptible implementation; profile paints and frame time before assuming blur, masks, large layers or continuous updates are cheap.
+- Respect reduced motion. Remove nonessential travel, parallax, zoom, bounce and ambient loops. Keep feedback, orientation and final states clear without motion. Don't depend on an animation-end event to unlock an action or return focus.
 
-## 4. Feel Verification
-
-Scrub at **10%–25% speed** (e.g., DevTools Animations panel, iOS Simulator Slow Animations, or a slow-mo toggle) to catch crossfade ghosts and wrong origins; spam-click mid-flight to verify smooth reversal; verify `prefers-reduced-motion` and `@media (hover: hover)` touch hygiene.
+Inspect at normal speed for feel and, if useful, at quarter speed for ghost frames or a wrong origin. Reverse a **safe** transition halfway, navigate away mid-load, repeat with reduced motion and try the least capable target available. Never stress-test real submissions by repeatedly triggering them.

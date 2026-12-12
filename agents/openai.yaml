@@ -1,8 +1,8 @@
 interface:
   display_name: "Design Craft"
-  short_description: "One center, nothing by accident — design judgment across platforms"
+  short_description: "Design, refine, and critique UI around one clear purpose"
   brand_color: "#C4361C"
-  default_prompt: "Use $design-craft to design, build, or critique UI across Web, iOS, macOS, or WeChat Mini Program."
+  default_prompt: "Use $design-craft to review this screen, explain what draws attention away from the main task, and recommend the most useful change."
 
 policy:
   allow_implicit_invocation: true

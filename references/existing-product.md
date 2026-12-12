@@ -1,40 +1,38 @@
-# Working on an Existing Product (Lists, Layers, Mockups)
+# Changing a product people already know
 
-Load when redesigning, reviewing, or showing mockups of a product that already exists. These are checks, not a form to fill in: scale them to the change.
+Use the current implementation to find out **what exists** and accepted work to find out **what to protect**. They can disagree. Scale these checks to the affected surface; the lists are working notes, not mandatory deliverables.
 
-## 1. The Decided list
+## Separate decisions from observations
 
-- **Sources**: earlier conversations, issues and review threads, screenshots the person sent, commit history, design notes. Search by screen name and by the person's own words (宽, 丑, 图标, 对齐), without a date floor.
-- **Each entry**: what they said, when, and which screen and platform it was about. Confirm the surface from the change that implemented it before calling anything a regression. Check time zones before ordering events.
-- A later statement beats an earlier one. Where two still conflict, ask.
-- Keep their decisions and your open proposals in separate lists. Silence about a proposal shown beside something else is not approval.
+**Decided.** Within the project and history available for this task, search by screen, component and the person's own terms (宽、丑、图标、对齐). Include earlier relevant decisions, not just the last few messages. Record the choice, source, date, platform, screen and state. A preference for no icons in the sidebar says nothing about launcher tiles. A selected layout doesn't ratify every incidental detail drawn beside it.
 
-## 2. The As-it-is list
+- Check later amendments, rejections and related handoffs, including work in parallel. Compare the time of the **decision**, accounting for time zones, not just file modification times. A newer proposal doesn't supersede an older choice.
+- Keep accepted, provisional, rejected and proposed distinct. An agent's summary, a merge, silence or approval of a plan is not acceptance of the resulting screen. If evidence is missing, protect established identity, navigation and core workflows provisionally; don't attribute them to the person.
+- Before presenting or applying a direction, refresh the relevant notes and check for concurrent changes. When documentation edits are in scope, maintain **one** project decision record: `date · platform/surface/state · decision · source · supersedes`. Link to it from handoffs. Don't overwrite concurrent work. Otherwise report the decision, without creating a log.
 
-Read it off the current screens and the code:
+**As it is.** Pin the route or window, build/revision if known, viewport, theme, locale, permissions and data state. Inspect the rendered product alongside the code that owns it. Check whether a screenshot is the running version, an older accepted baseline, or an illustrative mockup. Resolve discrepancies before calling something removed or regressed.
 
-- Where there are icons, where words, where both.
-- What separates and groups: dividers, panels, spacing, headings.
-- How selection, hover, and focus look; which things sit in containers or cards.
-- Entry points, shortcuts, and what each frequent action does today, in how many steps.
+For example, an old capture lacks a tab that exists in source. Check the target release, feature flags, permissions and selected mode. Keep the tab in the proposed inventory until accounted for. If you cannot run that build, name the uncertainty instead of silently losing the tab.
 
-## 3. What each layer hands over
+Trace entry points, shortcuts, action counts, side effects and return paths. If selecting an environment also activates it and resets other tabs, a new list must not imply harmless browsing. Preserve behaviors absent from screenshots, including paste, context menus and keyboard shortcuts.
 
-| Layer | Show | Settle |
+Note names, icon placement, control sizes, grouping, dividers, selection and focus. Identify the shared component or native host responsible. A Web style fix won't reach a native title bar. Conversely, a global token can change a protected sidebar. Scope the change and recheck that protected surfaces still look and behave as before.
+
+## Work at the layer that owns the problem
+
+Map each complaint to a cause or a hypothesis. For a staged redesign, settle each open layer with the person before investing in the next. For delegated implementation, check these dependencies yourself. For review only, diagnose across layers without requiring approvals or producing redesigns.
+
+| Layer | Decision | Useful evidence |
 | --- | --- | --- |
-| Framework | Plain wireframes of every top-level state | Entries, windows, what each is for |
-| Foundations | The rules in a few lines, drawn on the complained-about screens, smallest window included | Which control for which job, one drawing per state, sizes, surfaces, overlays |
-| Pages | Rendered directions beside the current screen, same content | Center and composition |
-| Hierarchy | The chosen screens with real, full content | What leads, what follows, what stacks |
+| Framework | Does each entry, mode, pane or window earn its cost? Do routes, search and navigation agree about peers? | Plain wireframes of affected top-level states and routes in and out. They settle structure, not finish. |
+| Foundations | Which controls set values, change views, toggle state or perform actions? How are grouping, size steps, selection, overlays and surfaces shared? | Apply the system to the screens that exposed the problem, including the tightest one. A component board alone cannot show fit. |
+| Pages | What leads in this state, and what changes on the next action? | Matched directions beside the current screen. Show the busiest relevant page, not just the shortest tab. |
+| Hierarchy | What reads first, what stays available, what owns focus and what covers what? | Chosen composition with full content, long labels, open layers, dismissal and return. |
 
-## 4. Honest mockups
+## Make comparisons honest
 
-- Take values from the project: tokens, icon set, names, counts, copy. Do not retype or pick your own; label sample data and placeholders.
-- Compare like with like: same state, same content, same window size.
-- Everything on the current screen is either there or listed as removed, including dividers and levels, not only text and buttons.
-- Draw the hard cases: the fullest page, the longest names, the smallest window, the other theme. An empty page proves nothing about a layout.
-- A mockup is not the product. Say what the real platform will draw differently and what was never run.
-
-## 5. The note beside the images
-
-Changes from today that need a yes; new behavior that does not exist yet; what was removed; what was not drawn or not verified. One question at the end.
+- Take names, counts, icons, tokens and content from the product's own sources. Use safe representative samples if needed, label them and mask private values. Identify proxies for unavailable native assets or behavior.
+- Match content, state, viewport, theme and zoom across alternatives. Compare each to the same baseline. Keep a readable full-size view; a contact sheet only tests the big idea.
+- Account for each affected element as kept, moved, merged, conditionally hidden or removed. Check spatial separations as well as controls. Where did a moved action go? Can someone still reach it by keyboard? What costs another step?
+- Show the minimum supported size and the hardest relevant state. If an empty or temporary frame changes the shell, pair it with the next frame in **each** direction. Include the recoverable failure when it changes the choice.
+- Beside the work, name the recommendation, costs, decisions it would reverse, proposed capabilities that don't exist yet, and unchecked differences from the real build. Ask only for the unresolved choice.

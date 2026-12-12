@@ -1,34 +1,27 @@
-# WeChat Mini Program (微信小程序) Native Spec
+# WeChat Mini Programs · 微信小程序
 
-Load ONLY when target = **微信小程序**. Combines WeChat Official Design Guidelines with host runtime hardware invariants.
+Design for entry from a chat, a device with a host-owned navigation area, and a user who may return after interruption. Check the project's base library, renderer and supported clients. Treat styling choices and runtime constraints separately.
 
-## 1. Host Container & Review-Blocking Invariants (P0)
+## Entry and return
 
-1. **Top-Right Capsule Clearance (`~87×32px`)**:
-   - Under `navigationStyle: "default"`, top-right nav belongs to WeChat — put page actions in-page or in a bottom bar.
-   - Under `navigationStyle: "custom"`, **never hardcode nav height**. Compute dynamically:
-     `sys = wx.getWindowInfo()`, `menu = wx.getMenuButtonBoundingClientRect()`, `navHeight = menu.bottom + (menu.top - sys.statusBarHeight)`.
-     Vertically align back/title to `[menu.top, menu.bottom]` and reserve `sys.windowWidth - menu.left + 8px` (`~96–104px`) on the right.
-2. **Bottom Safe Area**: Every fixed/sticky bottom CTA, bar, sheet footer, or custom TabBar MUST apply `padding-bottom: env(safe-area-inset-bottom);` (with `constant(...)` fallback).
-3. **`px` vs `rpx` Precision**: Use **`px`** for system chrome, touch floors (`≥ 44px`), text floors, and `0.5px` / `scaleY(0.5)` hairlines (`1rpx` blurs across DPRs). Use **`rpx`** for fluid cards, horizontal grids, and media ratios.
-4. **10-Page Stack & Cold Shared-Card Entry**: Cap depth with `redirectTo` / `switchTab` / `reLaunch`. When `getCurrentPages().length === 1` on a **non-home, non-tabBar page** (cold entry from a chat share card), custom nav **MUST render a visible `回首页` button** (`switchTab` / `reLaunch`) instead of a dead Back button — never show `回首页` on the home page or TabBar root pages.
-5. **No Screen-1 Login Wall & Bundle Hygiene**: Deliver browse/utility value immediately; defer `wx.login` and privacy auth (`wx.onNeedPrivacyAuthorization`) to write/personal actions. Pick **ONE** component library (`WeUI` / `TDesign MiniProgram` / `Vant Weapp` + `"lazyCodeLoading": "requiredComponents"`, main package `< 2MB`). Strip default `<button>::after` grey border; use native `<button open-type="share|contact|chooseAvatar|getPhoneNumber">`.
+- Trace ordinary navigation, a cold start from a shared card or QR code, and a warm return. Confirm the destination, route parameters, account and access rights. An expired or inaccessible share needs an explanation and a safe destination, not an endless login loop. Don't put sensitive content in a share title, preview or route.
+- In custom navigation, if `getCurrentPages().length === 1` on a non-home, non-tab page, Back has nowhere to go. Offer a real route such as `回首页`. Use `wx.switchTab` for a configured tab destination; consider `wx.reLaunch` for a non-tab root when resetting the stack is intended. Don't show redundant Home on a root or wipe a useful stack to simulate Back.
+- Respect the existing navigation depth and tab model. Replace an intermediate step only when returning to it would be wrong. Test repeated drill-down, cancel and return from authorization. Reconcile visible state when a previously open page becomes active again.
+- Offer public value before login when possible. For protected tasks, explain why access is needed, request only the relevant permission and handle refusal without discarding safe work. Authentication, privacy consent and device permissions are different decisions.
 
-## 2. Chinese Mobile Type Scale, Surfaces & Runtime Craft
+## Host geometry
 
-- **Type & Big-Font Resilience**: System sans only (never bundle multi-MB CJK fonts). Baseline: `H1 20/28 (600)` · **`List/Primary 17/24 (500–600)`** · `Body 14–16/22–26 (400)` · `Small 12/18` · `Micro 11/16` floor · `tabular-nums` on numbers. Use `min-height` (never fixed `height` + `overflow: hidden`) so WeChat Care/Big-Font mode never clips.
-- **Surfaces & Dark Mode**: Utility baseline uses neutral high-contrast ink (`#111` / `#444` / `#666`, avoiding `#777` which fails AA on `#F7F7F7`), a single brand accent, and `1px` `#EAEAEA` hairlines (no card-per-row shadows). Enable `"darkmode": true` + `"themeLocation": "theme.json"` only when dark WXSS and `theme.json` tokens are actually implemented.
-- **Feedback & WeChat APIs**:
-  - `wx.showToast` (`1500–2000ms`): `icon: 'success'` truncates past ~7 Hanzi — use `icon: 'none'` for longer copy.
-  - Filters & contextual menus → bottom half-screen sheet / `wx.showActionSheet` (`≤ 2` facet levels, sticky `重置/确定` with safe area). `wx.showModal` → irreversible destructive confirmations ONLY.
-  - Performance: path-based `setData` (`items[0].done`) + stable `wx:key`; under Skyline use `<list-view>` / `<sticky-section>`. Always call `wx.stopPullDownRefresh()` in `finally`.
-  - Share Card (`onShareAppMessage`): **`5:4`** aspect ratio cover readable at chat-thumbnail size.
+Prefer host navigation when it serves the task. Under `navigationStyle: "default"`, keep page actions out of the system capsule. For custom navigation:
 
-## 3. Instant-Reject Mini Program Anti-Patterns
+1. Read the available window and status bar with `wx.getWindowInfo()` and capsule geometry with `wx.getMenuButtonBoundingClientRect()` where supported. Check for missing, zero or inconsistent values. Use the project's verified fallback and keep actions in-page if safe clearance cannot be established.
+2. In a common coordinate space, align Back and title to the capsule's vertical center. A symmetric starting estimate for the **total header including status bar** is `menu.bottom + (menu.top - statusBarHeight)`. Reserve at least `windowWidth - menu.left` plus a gap on the right. Don't add the status bar twice. Check title centering against both left actions and the capsule.
+3. Recompute after a relevant window change. Reserve space once for fixed footers, sheets and custom tabs, including `env(safe-area-inset-bottom)` where supported. Check that the host hasn't already inset the content. Open the keyboard at the last field and confirm the submit action, focused line and final list row remain reachable.
 
-- Hardcoded nav colliding with capsule; bottom CTA clipped by Home Indicator; dead Back button on cold share-card entry (or redundant `回首页` on home/TabBar pages); Screen-1 forced login wall; unstripped `<button>::after` border; Web hover-dependent UI; multi-row filter walls; truncated `wx.showToast`.
+## Typography, feedback and cost
 
-## 4. Mini Program Verification
+- Keep system measurements in `px`; use `rpx` for fluid proportions where useful. Don't let a fluid scale shrink readable text or touch targets. Prefer system CJK fonts. Check long names, multi-line buttons, caregiver/large-font modes, nested heights and actual line breaks on both major mobile platforms.
+- Use native button semantics and supported `open-type` actions where appropriate. A short `wx.showToast` can acknowledge completion. Keep errors, recovery and important information in the page. Verify the actual host rendering rather than relying on a fixed character limit.
+- Match the project's existing component library. Align host navigation, tab and page colors when enabling dark mode; check `theme.json` and WXSS together. Inspect pressed, selected, loading, disabled and authorization-denied states.
+- Use stable `wx:key` values and targeted `setData` paths for changed items. Avoid sending a whole collection on each keystroke. Check long lists on the configured renderer. When handling pull-to-refresh, call `wx.stopPullDownRefresh()` on every exit, including failure, for example in `finally`.
 
-- Verify in WeChat DevTools or on a real device when available: custom nav capsule clearance, bottom `safe-area-inset-bottom` clearance, cold share-card entry on a deep page (`回首页` present) vs. home/TabBar pages (`回首页` absent), WeChat Big-Font/Care mode non-clipping, dark mode `theme.json`, and `wx.showToast` copy length.
-- Reading WXML/WXSS or previewing a Web approximation is **not** WeChat runtime verification — state unchecked runtime items plainly.
+Verify the affected routes in WeChat DevTools and, where available, a real client. Disclose which client, renderer and entry paths were tested. Browser approximations don't verify the capsule, host prompts, native keyboard, share return or runtime performance.

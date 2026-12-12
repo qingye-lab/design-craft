@@ -1,36 +1,31 @@
-# Apple Native Platforms (iOS / iPadOS & macOS)
+# iOS, iPadOS and macOS
 
-Load ONLY when target = **iOS / iPadOS** or **macOS**. Keep brand tokens unified while strictly diverging navigation, density, and hardware chrome. These are platform defaults; an explicit choice by the person overrides one, with its cost stated.
+Share the brand, data and action semantics. Let each platform own density, window behavior, navigation and input. Start with the project's actual deployment target and frameworks. SwiftUI names below illustrate roles; don't rewrite a UIKit or AppKit surface just to use them.
 
-## 1. iOS & iPadOS
+## Adapt the task, not a screenshot
 
-- **Thumb Ergonomics & Safe Areas**: Touch floor **`44×44pt`** (`48pt+` rec, gap `≥ 8pt`); margins `16pt` iPhone / `20pt+` iPad (`8pt` grid). On **iPhone**, place primary full-screen actions and Tab Bar in the bottom thumb arc; place modal sheet `Cancel` top-left (`.cancellationAction`) and `Done/Save` top-right (`.confirmationAction`). Bleed backgrounds edge-to-edge while keeping all interactive controls inside Dynamic Island / Home Indicator safe areas. Never hardcode `UIScreen.main.bounds`; adapt to `horizontalSizeClass`.
-- **Navigation & Lists (iPhone vs. iPadOS)**:
-  - `3–5` top destinations → native **`TabView`** (independent nav stacks per tab, clear labels, system-managed chrome & safe areas — **never hardcode legacy `49pt / 83pt` tab bar heights**).
-  - **iPhone (compact)**: bottom `TabView` (supporting floating/minimizing system chrome on iOS 26+). **iPadOS (regular)**: top-anchored `TabView` with `.tabViewStyle(.sidebarAdaptable)` or **`NavigationSplitView`** so navigation scales to wider screens and converts to a sidebar. Never use a hamburger menu or break left-edge interactive swipe-back.
-  - Drill-down → `NavigationStack` (`34pt Bold` Large Title collapsing on scroll). Self-contained tasks → model-driven `.sheet(item:)` with detents + grabber. Lists → `.insetGrouped`, `ContentUnavailableView` for empty states, `Button` (never `.onTapGesture`) for VoiceOver parity, visible menu/button fallback for every swipe gesture.
-- **Dynamic Type & Semantic Colors**: Never hardcode font sizes (`Body 17pt`, `Large Title 34pt`, `@ScaledMetric` for icons/padding; test up to accessibility sizes). Use Apple's semantic surface hierarchy (`.label`, `.systemBackground` → `.secondarySystemBackground` → `.tertiarySystemBackground`, never Material `#121212`). Shift accent luminance in dark mode.
-- **Liquid Glass (iOS / iPadOS 26+)**:
-  - Gate with `if #available(iOS 26, *)` + `.ultraThinMaterial` fallback; respect Reduce Transparency & Increase Contrast.
-  - **Chrome only** (floating bars, tabs, controls) over solid underlying content — **never stack glass on glass**. Wrap adjacent glass controls in `GlassEffectContainer(spacing:)`; apply `.glassEffect()` last; apply `.interactive()` only to tappable controls; keep toolbar icons monochrome except key CTAs.
+| Task | Compact touch layout | Larger or resizable layout |
+| --- | --- | --- |
+| Move between peer destinations | Use a small, labeled set of tabs where appropriate. Preserve each destination's navigation and scroll position. | Let iPadOS adapt tabs to a sidebar where supported, or use a split view when the hierarchy needs it. On Mac, prefer persistent navigation when people switch often. |
+| Browse a collection and edit one item | Drill down with native back behavior. Preserve interactive swipe-back, selection and drafts. | Keep list and detail together while useful. Preserve the selected object when the split collapses and expands. Don't fill a second pane just because it fits. |
+| Complete a bounded task | A sheet can keep context. Put Cancel and Done in their semantic placements, and keep the active field and validation above the keyboard. | Choose an attached popover, sheet or separate window by whether the task depends on the current selection or needs independent work. |
+| Adjust properties repeatedly | Offer a focused edit surface with a clear return. | Prefer a nonblocking inspector that follows selection. Don't dim or disable the work it is meant to adjust. |
 
-## 2. macOS
+Use the available **window**, not the physical device, to choose the layout. `NavigationStack`, `NavigationSplitView` and `TabView` solve different problems. Don't hardcode the height or location of system chrome. Let backgrounds extend as intended while controls respect changing safe areas, keyboards and bars.
 
-- **Desktop Posture & Density**: Default native Body is **`13pt` Regular** (`1.4–1.5` LH); traffic lights stay strictly **top-left**. **Inactive Window Desaturation**: background/unfocused windows MUST recede accent selections & controls to neutral grey so they never compete with the active window. On macOS 26+, gate Liquid Glass toolbar/sidebar/floating chrome with `if #available(macOS 26, *)` + material fallback, respecting Reduce Transparency and never stacking glass on glass.
-- **Native Scenes & Window Bounds**:
-  - Primary workspaces → `WindowGroup` / `DocumentGroup`; Preferences → by default a dedicated **`Settings` (`⌘,`)** scene (do not bury Settings in the sidebar); if the person or product wants settings shown inside the window, do that and keep `⌘,`; floating non-blocking tools → `UtilityWindow` (macOS 15+) or trailing **`.inspector(isPresented:)`** (`200–400pt`, **zero dimming scrim**).
-  - For **primary workspace windows**, set the **Window Sizing Triad**: `.frame(minWidth: 600, minHeight: 400)` + `.windowResizability(.contentMinSize)` + `.defaultSize(width: 900, height: 600)` (size `Settings`, `UtilityWindow`, and `MenuBarExtra` proportionally to their content).
-- **Shell, Menus & Tables**:
-  - Primary navigation → **`NavigationSplitView`** (`180–300pt` translucent vibrancy sidebar; reserve `HSplitView` strictly for equal IDE panes).
-  - Multi-column data → native **`Table`** (`.bordered(alternatesRowBackgrounds: true)` is the native macOS exemption to the Web zebra-table ban).
-  - Expose every repeatable action in Menu Bar `.commands` with `.keyboardShortcut(...)` + `@FocusedValue`; match right-click context menu verbs/order. Pair sandboxed file URLs with `startAccessingSecurityScopedResource()` + `defer { stop... }`.
+## Touch, text and material
 
-## 3. Instant-Reject Cross-Platform Contamination
+- Start with a comfortable 44×44pt hit area on iPhone and iPad, even for a smaller glyph. Inspect neighboring targets and edge gestures. Use semantic controls with accessible names, values and traits. Provide a visible alternative to swipe, drag, hover and long press. Check hardware keyboard operation on iPad too.
+- Use text styles, Dynamic Type and scaled metrics for associated content. At accessibility sizes, let button labels wrap and switch rows to vertical layouts before reducing type. Check localized titles with VoiceOver in actual reading order, including errors and dismissal.
+- Use semantic foregrounds and surfaces. Let standard bars, controls and sheets adopt the system appearance. On systems with Liquid Glass, avoid piling custom glass on top of native material or putting the effect on every content tile. Group related custom glass elements where needed, use availability checks for newer APIs and provide a readable fallback. Inspect bright media behind controls, Increase Contrast, Reduce Transparency and Reduce Motion.
 
-- Porting iPhone bottom Tab Bar to macOS or forcing it onto iPadOS regular widths; hardcoding fixed tab bar heights; porting hamburger menus or hover-only controls to iOS.
-- Glass-on-glass on iOS/iPadOS/macOS 26+; dimming modals for macOS Inspectors; bright custom accents staying lit in unfocused macOS windows; no `⌘,` path to settings, or missing Menu Bar commands; hardcoded font sizes breaking Dynamic Type.
+## Mac-specific decisions
 
-## 4. Native Verification
+- **Window purpose.** Choose `WindowGroup` or `DocumentGroup` according to what reopening and creating a window mean. Keep settings discoverable through `⌘,` whether the accepted design uses a `Settings` scene or an in-window panel. An independent window should enable independent work, not just duplicate a route.
+- **Geometry.** Derive minimum and initial sizes from the real toolbar, sidebar, editor and essential actions. Check restored windows, collapsed sidebars, title-bar drag regions and traffic-light clearance. Let native controls respond to inactive windows; custom selection should remain identifiable without competing with the active window.
+- **Commands.** Bind menus, shortcuts, toolbar and contextual actions to the same enabled state and focused selection. Test `⌘W`, `Esc`, tab navigation and switching windows with a sheet open. Don't let a shortcut act on the wrong document or override text editing. Use native tables where selection, sorting and keyboard navigation matter.
+- **Hybrid shells.** Identify which layer owns scrolling, focus, shortcuts, accessibility and unsaved changes. Don't implement a second toolbar or a second responder in embedded Web content. Check focus moving both ways across the boundary.
 
-- Verify with native builds/previews, Simulator, or a real device when available: iPhone compact vs. iPadOS regular navigation, Light & Dark appearance, Dynamic Type accessibility sizes, Reduce Transparency & Reduce Motion, hardware safe areas, and on macOS: inactive window desaturation, `⌘,` Settings, Menu Bar shortcuts, and keyboard focus.
-- Reading SwiftUI/UIKit source or inspecting a Web mockup is **not** native verification — disclose explicitly if Simulator, Xcode Preview, or device checks were not run.
+## Verify on the right surface
+
+Distinguish a layout preview from a running build. Check the affected compact and regular widths, minimum Mac window, relevant themes, text sizes and assistive settings. Try canceling a sheet with unsaved work, changing selection under an inspector, and restoring a window where applicable. A Web approximation cannot verify native chrome, shortcut routing, gestures or VoiceOver. Name the build and the checks you could not run.

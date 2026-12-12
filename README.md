@@ -1,43 +1,67 @@
-# design-craft
+# Design Craft
 
-Cross-platform UI/UX design judgment skill for **Web, iOS / iPadOS, macOS, and WeChat Mini Programs (微信小程序)** — version `2.0.0`.
+**One center, nothing by accident. 一处为主，无一偶然。**
 
-Built on one idea: **one center, nothing by accident (一处为主，无一偶然)**. It keeps what the person has already decided, settles framework and foundations before pages, turns taste words into choices shown side by side, and judges honest renders — with native Chinese/CJK typography and copy craft.
+A design skill for agents working on Web, iOS, iPadOS, macOS and WeChat Mini Programs. Use it to critique a screen, explore a direction or implement a change without losing what already works.
 
-## Structure
+![Illustrative subtitle timeline. The first cue runs from 12.00 to 14.40 seconds and the second from 14.00 to 16.00. The shared interval is highlighted: 0.40 seconds.](docs/cue-overlap.svg)
+
+For a proofreader, put the dialogue in reading order. For an editor fixing timing, put the same lines on a shared axis. The editor can now see **where the cues overlap** without subtracting timestamps. That relationship is the center of this screen.
+
+## Try it · 从一个具体问题开始
+
+Give the agent a screen, route or screenshot and say what should stay. No special command syntax is required.
+
+**Diagnose without editing**
+
+> `$design-craft` 为什么这个页面看着很满，找东西却很慢？只看截图，先别改。
+
+Expect a verdict on the composition, specific findings ordered by impact, and a distinction between what the screenshot shows and what needs a running build.
+
+**Explore before committing**
+
+> `$design-craft` 重做导入页，保留侧栏。给我看两个方向，连同导入成功和出错后的样子。先不写产品代码。
+
+Expect comparable views using the same content, a recommendation, and an account of what moves, disappears or costs another step.
+
+**Implement a chosen direction**
+
+> `$design-craft` Implement the approved timeline. Keep the keyboard shortcuts. Check the narrowest window and what happens when a save fails.
+
+Expect a scoped implementation checked against both the chosen design and the existing behavior, with unverified states called out.
+
+## Install
+
+Copy the following files together into a `design-craft/` directory in your agent's skill library, or link a clean checkout there. Keep relative paths intact.
 
 ```text
 design-craft/
-├── SKILL.md                     # Judgment: decisions, kinds of change, layers, center, render checks, handover
-├── agents/openai.yaml           # Agent metadata
-└── references/                  # Loaded on demand (relevant files only)
-    ├── existing-product.md      # Decided / as-it-is lists, layer deliverables, honest mockups
-    ├── craft-and-cjk.md         # Color physics, light/dark, CJK craft, controls, dense UI
-    ├── motion-and-feel.md       # Frequency gating, curves, springs, perceived speed
-    ├── platforms-apple.md       # iOS / iPadOS (Liquid Glass, Dynamic Type) & macOS native
-    ├── platform-miniapp.md      # WeChat Mini Program capsule, rpx/px, cold-start
-    └── critique-protocol.md     # Read-only UI diagnosis ("为什么丑")
+├── SKILL.md
+├── agents/openai.yaml
+└── references/*.md
 ```
 
-## Verification Philosophy
+The skill is plain Markdown with optional agent metadata. It has **no runtime dependencies**, hooks, bundled browser or required device tooling. The illustration belongs to this README; it is not required for installation. If working from a development checkout, leave local drafts and nested skill copies out of the installed directory.
 
-`design-craft` has **zero runtime dependencies** and does not hardcode Playwright or any specific browser/device tool. The agent chooses whichever verification tools best fit the target platform and current environment (browser preview/automation, Xcode Preview / Simulator, real device, or WeChat DevTools) without installing extra dependencies just to verify, and reports any unchecked viewports, themes, states, or native runtimes plainly.
+## How it works
 
-## Usage
+[SKILL.md](SKILL.md) establishes scope, finds the center and sets the verification bar. The agent reads the relevant field notes only when needed.
 
-Symlink or copy this directory into your agent's skills directory (for example `~/.claude/skills/design-craft`, `~/.codex/skills/design-craft`, or your skill manager's source directory), then invoke `$design-craft` or describe your UI design/critique task naturally.
+| Decision | Field notes |
+| --- | --- |
+| What should stay? Which version is the baseline? | [Existing products](references/existing-product.md) |
+| Why does it feel wrong? What matters most? | [Critique](references/critique-protocol.md) |
+| What could make this particular product distinctive? | [Art direction](references/art-direction.md) |
+| What happens before, after and on failure? | [States and flows](references/states-and-flows.md) · [Motion](references/motion-and-feel.md) |
+| How should the details read and feel? | [Visual craft and Chinese typography](references/craft-and-cjk.md) |
+| What belongs to the platform? | [Web](references/platform-web.md) · [Apple](references/platforms-apple.md) · [微信小程序](references/platform-miniapp.md) |
 
-## Roadmap (Optional Future)
+A mockup can demonstrate composition. A running build can demonstrate behavior. Neither is evidence for a different platform. When a check isn't possible, the agent should say exactly what it couldn't verify.
 
-`design-craft` will remain **Pure Skill first** (`SKILL.md` + `references/`, zero runtime dependencies, cross-client portable). If distribution or isolated-review needs grow, a future optional **Thin Plugin Wrapper** may be added without changing the core skill contract:
+## Versions
 
-- **Bundle / Marketplace Manifest** (e.g., plugin or marketplace manifest) so plugin-capable hosts and skill managers can install `SKILL.md`, `references/*.md`, and `agents/openai.yaml` as one intact bundle while staying 100% compatible with plain skill directories.
-- **Optional Read-Only Reviewer Subagent** (dedicated `design-reviewer` agent definition) for hosts that support custom subagents, enabling context-isolated render reviews on major releases.
-- **Explicit Non-Goals**: No intrusive edit-blocking hooks (`PreToolUse` / `PostToolUse`), no hardcoded browser or runtime dependencies, and no degradation for plain `SKILL.md`-only agents.
-
-## Release
-
-- `v2.0.0` — Rewritten around "one center, nothing by accident": decision precedence, Decided and As-it-is lists before drawing, framework → foundations → pages → hierarchy, bar-before-leap, side-by-side picks for disputed details, honest-mockup checks, verdict-first handover. Replaces the mode routing, signature-move, and four-phase workflow of 1.x; adds `references/existing-product.md`.
-- `v1.2.0` — Constructive `Operate / Read` craft & anti-over-stripping update: decision-led layout & data-fit framing, source-backed color policy (monochrome as first-class choice), target-viewport validation for multi-screen redesigns, action→expected→observed verification rigor, full-frame task critique, and composition-verdict-first read-only reviews.
-- `v1.1.0` — Pure Markdown zero-dependency workflow: added task-aware routing & conflict precedence, replaced `scripts/audit_ui.mjs` with tool-agnostic real-render verification, hardened accessibility/iPadOS/macOS/Mini Program rules, and tightened second-pass Distill critique.
-- `v1.0.0` — Initial standalone release (with `scripts/audit_ui.mjs`).
+- **2.1.0** — Separates critique, exploration and implementation. Adds guidance for art direction, transitions between states and Web accessibility. Checks changes against both previous behavior and the approved direction.
+- **2.0.0** — Introduced the center, decision precedence, layered redesign and matched comparisons.
+- **1.2.0** — Added task-led layout, data fit and full-frame review.
+- **1.1.0** — Moved to tool-independent verification and a pure Markdown skill.
+- **1.0.0** — Initial standalone release.

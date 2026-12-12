@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 356" width="800" height="356" role="img" aria-labelledby="title description">
+  <title id="title">Subtitle timing: 0.40 seconds of overlap</title>
+  <desc id="description">Example cues: 雨停了吗？ runs from 12.00 to 14.40 seconds. 还没有。 runs from 14.00 to 16.00 seconds. The striped interval is shared by both cues.</desc>
+  <defs>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M -1 1 L 1 -1 M 0 10 L 10 0 M 9 11 L 11 9" stroke="#f88967" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="ticks" width="88" height="14" x="48" patternUnits="userSpaceOnUse">
+      <path d="M 17.6 7 V 14 M 35.2 7 V 14 M 52.8 7 V 14 M 70.4 7 V 14" stroke="#9a9c97"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="356" fill="#f2f3ef"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#1c2221">
+    <text x="48" y="51">Subtitle timing</text>
+    <text x="752" y="51" text-anchor="end" fill="#b92e17">0.40 s overlap</text>
+  </g>
+  <path d="M 400 77 V 68 H 752 M 470.4 68 V 126 M 400 108 V 126" fill="none" stroke="#c4361c" stroke-width="1.6"/>
+  <g font-family="Menlo, Consolas, monospace" font-size="20" text-anchor="middle" fill="#4c5350">
+    <text x="48" y="100">12s</text>
+    <text x="224" y="100">13s</text>
+    <text x="400" y="100" fill="#b92e17">14s</text>
+    <text x="576" y="100">15s</text>
+    <text x="752" y="100">16s</text>
+  </g>
+  <rect x="48" y="112" width="704" height="14" fill="url(#ticks)"/>
+  <path d="M 48 108 V 126 H 752 V 108 M 136 114 V 126 M 224 108 V 126 M 312 114 V 126 M 400 108 V 126 M 488 114 V 126 M 576 108 V 126 M 664 114 V 126" fill="none" stroke="#808780"/>
+  <path d="M 48 126 V 313 M 224 126 V 313 M 576 126 V 313 M 752 126 V 313" stroke="#c7cdc6" stroke-dasharray="3 5"/>
+  <rect x="48" y="142" width="422.4" height="80" rx="4" fill="#1c2221"/>
+  <rect x="400" y="232" width="352" height="80" rx="4" fill="#1c2221"/>
+  <rect x="400" y="142" width="70.4" height="170" fill="#c4361c"/>
+  <rect x="400" y="142" width="70.4" height="170" fill="url(#hatch)"/>
+  <path d="M 400 126 V 321 M 470.4 126 V 321" stroke="#c4361c" stroke-width="1.6"/>
+  <g xml:lang="zh-Hans" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#ffffff" font-size="28" font-weight="500">
+    <text x="68" y="178">雨停了吗？</text>
+    <text x="490" y="268">还没有。</text>
+  </g>
+  <g font-family="Menlo, Consolas, monospace" font-size="20" fill="#d7ddda">
+    <text x="68" y="207">12.00 – 14.40</text>
+    <text x="490" y="297">14.00 – 16.00</text>
+  </g>
+</svg>
