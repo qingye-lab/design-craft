@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回针改衣铺交班</title>
+<h2>回针改衣铺交班</h2>
+<div id="orders"></div>
+<script>
+const jobs = [
+  ['C27', '梁姐', ['棉裙收腰', '西装改袖长'], 0],
+  ['C28', '范先生', ['牛仔裤补膝'], 0],
+  ['C29', '阿梅', ['风衣换拉链', '马甲补里衬', '长裤锁边'], 1],
+  ['C30', '许叔', ['衬衫换领'], 2]
+]
+function draw() {
+  document.getElementById('orders').innerHTML = jobs.map(([id, name, items, state], i) =>
+    '<p>' + id + ' ' + name + '　' + items.join('、') + '　' +
+    ['在改', '待取', '已取'][state] +
+    (state === 2 ? '' : ' <button onclick="advance(' + i + ')">' +
+      (state === 0 ? '做好了' : '取走了') + '</button>') + '</p><hr>'
+  ).join('')
+}
+function advance(i) {
+  if (jobs[i][3] < 2) jobs[i][3]++
+  draw()
+}
+draw()
+</script>
+</html>

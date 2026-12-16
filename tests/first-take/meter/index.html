@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桂苑 2 栋 501 · 用电周记</title>
+<style>
+* { box-sizing:border-box }
+body { background:#f3f1e5; color:#37362a; margin:0; font:15px/1.6 "Songti SC","SimSun",serif }
+main { width:96%; max-width:750px; margin:23px auto; padding:0 18px 15px; background:#fffef7; border:1px solid #b9b69b; box-shadow:3px 3px #dfdccc }
+header { background:#57714b; margin:0 -18px 12px; padding:10px 18px; color:#fffef7 }
+h1 { margin:0; font-size:22px; letter-spacing:2px }
+header p { margin:0; font-size:14px }
+nav { margin:14px 0 0; border-bottom:2px solid #7a8854 }
+a { color:#446036 }
+nav a { display:inline-block; padding:3px 14px; margin-right:2px; background:#e9e9d9; border:1px solid #c4c6a6; border-bottom:0 }
+nav a[aria-current] { background:#7a8854; color:white; text-decoration:none }
+#summary { margin:0 0 6px; padding:9px; background:#f4efd4; color:#6a4b21; font-weight:bold }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+th,td { padding:6px 4px; text-align:center; border-bottom:1px dotted #b9b69b }
+th { color:#625c41; font-weight:normal }
+th:nth-child(2) { width:54% }
+tr.selected { background:#fff1be }
+.bar { height:14px; background:#d2dbc5; border:1px solid #99a887; margin:0 5px }
+.fill { display:block; height:100%; background:#638351 }
+.missing { color:#935a34; font-size:14px }
+#record { background:#f6f6eb; margin:18px 0 8px; padding:10px 12px; border:1px solid #ccc9b0 }
+h2 { margin:0; font-size:17px; color:#475e3c }
+section p { margin:4px 0 }
+button { font:inherit; color:#344829; background:#f6f6ed; border:1px solid #afae95; cursor:pointer; padding:2px 9px }
+button:disabled { color:#858479; cursor:default }
+footer { color:#6e6a57; font-size:14px; padding:2px 0 }
+@media(max-width:520px) {
+  th:nth-child(2) { width:33% }
+  nav a { padding:4px 9px }
+  main { padding:0 10px 10px }
+  header { margin:0 -10px 10px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>桂苑 · 用电周记</h1>
+  <p>2 栋 501　家用电表 03106</p>
+</header>
+<strong>2026 年 11 月 30 日至 12 月 6 日</strong>
+<nav id="ranges" aria-label="查看范围"></nav>
+<p id="summary" aria-live="polite"></p>
+<table>
+  <thead><tr><th>日期</th><th>日用量趋势</th><th>用量（度）</th></tr></thead>
+  <tbody id="list"></tbody>
+</table>
+<section id="record" aria-live="polite">
+  <h2 id="day"></h2>
+  <p id="start"></p>
+  <p id="end"></p>
+  <p id="usage"></p>
+  <button id="prev">前一天</button>
+  <button id="next">后一天</button>
+</section>
+<footer>每日零点抄表，1 度 = 1 千瓦时。缺少任一次读数时，当天不计入合计与日均。</footer>
+</main>
+<script>
+// 电表原始读数，单位为 0.1 度。最后一次只作前一天的期末数。
+const readings = [
+  ['2026-11-30',42132],
+  ['2026-12-01',42216],
+  ['2026-12-02',42249],
+  ['2026-12-03',null],
+  ['2026-12-04',42354],
+  ['2026-12-05',42354],
+  ['2026-12-06',42470],
+  ['2026-12-07',42549]
+];
+const days = readings.slice(0,-1).map(([date,start],i) => {
+  const [nextDate,end] = readings[i+1];
+  const value = start === null || end === null ? null : end - start;
+  return {date,start,nextDate,end,value,weekday:'一二三四五六日'[i]};
+});
+const ranges = {
+  week: {label:'全周', days},
+  work: {label:'工作日', days:days.slice(0,5)},
+  rest: {label:'周末', days:days.slice(5)}
+};
+const peak = Math.max(...days.map(d => d.value ?? 0), 1);
+const byId = id => document.getElementById(id);
+const short = date => date.slice(5).replace('-','/');
+const number = raw => raw === null ? '漏记' : (raw/10).toFixed(1) + ' 度';
+function linkTo(group,day) { return '#' + group + '/' + day.date; }
+function show() {
+  const [key,date] = location.hash.slice(1).split('/');
+  const group = Object.keys(ranges).includes(key) ? key : 'week';
+  const included = ranges[group].days;
+  const selected = included.find(d => d.date === date) || included[0];
+  const index = included.indexOf(selected);
+  byId('ranges').replaceChildren();
+  for (const [name,range] of Object.entries(ranges)) {
+    const a = document.createElement('a');
+    a.textContent = range.label;
+    a.href = linkTo(name,range.days.includes(selected) ? selected : range.days[0]);
+    if (name === group) a.setAttribute('aria-current','page');
+    byId('ranges').append(a);
+  }
+  const valid = included.filter(d => d.value !== null);
+  const total = valid.reduce((sum,d) => sum + d.value,0);
+  const mean = valid.length ? (total/valid.length/10).toFixed(2) + ' 度' : '暂无';
+  byId('summary').textContent = '有效 ' + valid.length + '/' + included.length + ' 天　合计 ' + number(total) + '　日均 ' + mean;
+  byId('list').replaceChildren();
+  for (const d of included) {
+    const row = byId('list').insertRow();
+    const link = document.createElement('a');
+    link.href = linkTo(group,d);
+    link.textContent = short(d.date) + ' 周' + d.weekday;
+    if (d === selected) {
+      row.className = 'selected';
+      link.setAttribute('aria-current','date');
+    }
+    row.insertCell().append(link);
+    const graph = row.insertCell();
+    const value = row.insertCell();
+    if (d.value === null) {
+      graph.textContent = '缺读数';
+      graph.className = 'missing';
+      value.textContent = '—';
+    } else {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.setAttribute('aria-hidden','true');
+      const fill = document.createElement('span');
+      fill.className = 'fill';
+      fill.style.width = (d.value / peak * 100) + '%';
+      bar.append(fill);
+      graph.append(bar);
+      value.textContent = (d.value/10).toFixed(1);
+    }
+  }
+  byId('day').textContent = short(selected.date) + '　周' + selected.weekday + '　抄表底单';
+  byId('start').textContent = short(selected.date) + '　00:00　' + number(selected.start);
+  byId('end').textContent = short(selected.nextDate) + '　00:00　' + number(selected.end);
+  byId('usage').textContent = selected.value === null ? '读数不全，当天用量未知。' : '当日用量　' + number(selected.value);
+  byId('prev').disabled = index === 0;
+  byId('next').disabled = index === included.length - 1;
+  byId('prev').onclick = () => location.hash = linkTo(group,included[index-1]);
+  byId('next').onclick = () => location.hash = linkTo(group,included[index+1]);
+}
+window.addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>

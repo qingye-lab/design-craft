@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬青琴房 · 调律台账</title>
+<style>
+*{box-sizing:border-box}
+body{background:#eef0f3;color:#242935;margin:0;font:15px/1.55 system-ui,sans-serif}
+header{padding:12px 20px;background:#344967;color:white}
+h1{font-size:20px;margin:0}
+main{max-width:1280px;margin:16px auto;padding:0 16px}
+section{background:white;border:1px solid #bcc5ce;padding:14px;margin-bottom:16px;min-width:0}
+form:not([hidden]),.bar{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+label{display:block;min-width:0;flex:1 1 104px}
+input,select,textarea,button{font:inherit;border:1px solid #a8b0b9;background:white;border-radius:3px;color:inherit;min-height:38px;padding:6px}
+input,textarea,select{display:block;width:100%}
+textarea{resize:vertical}
+button{padding:6px 13px;cursor:pointer}
+.primary{background:#25518b;color:white;border-color:#25518b}
+p,h2{margin:0 0 10px}
+h2{font-size:18px}
+.full{flex-basis:100%}
+#count{margin:12px 0 6px}
+#status{color:#1e5f37;margin:0}
+#warning{color:#9c2415;margin:6px 0}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
+th,td{border-bottom:1px solid #ccd3db;padding:7px}
+th{background:#e7edf6}
+tr[aria-current=true]{background:#fff3cd}
+td button{color:#184784;font-weight:bold;min-width:64px}
+small{color:#515d70}
+.scroll{overflow:auto}
+@media(min-width:940px){main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}#editor{position:sticky;top:12px}}
+@media(max-width:680px){main{padding:0 6px}section{padding:10px}th,td{padding:5px 3px;font-size:14px}th:nth-child(4),td:nth-child(4),th:nth-child(6),td:nth-child(6){display:none}td button{padding:5px 6px}}
+</style>
+</head>
+<body>
+<header><h1>冬青琴房 · 调律台账</h1></header>
+<main>
+<section id="ledger">
+  <div class="bar">
+    <label>房号或琴号<input type="search" id="find" placeholder="B201 / DQ-031"></label>
+    <label>负责人<select id="owner"><option value="">全员</option><option>田青</option><option>何朔</option></select></label>
+    <label>进度<select id="state"><option value="">全部</option><option>待处理</option><option>待复查</option><option>已完成</option></select></label>
+    <button id="reset">重置</button>
+  </div>
+  <p id="count" role="status"></p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>房号</th><th>琴号</th><th>负责人</th><th>基准音 Hz</th><th>进度</th><th>记录日期</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+<section id="editor">
+  <h2 id="heading">选择一间琴房</h2>
+  <p id="model">点房号查看最近一次记录。</p>
+  <form id="entry" hidden>
+    <label>负责人<select name="owner" required><option>田青</option><option>何朔</option></select></label>
+    <label>进度<select name="state" required><option>待处理</option><option>待复查</option><option>已完成</option></select></label>
+    <label class="full">记录日期<input type="date" name="day" required></label>
+    <label class="full">基准音 A4（435–445 Hz）<input type="number" name="hz" required min="435" max="445" step="0.1"></label>
+    <label class="full">处理情况（待复查时必填）<textarea name="memo" rows="5" maxlength="300"></textarea></label>
+    <button type="submit" class="primary">保存本次记录</button>
+    <button type="button" id="cancel">放弃修改</button>
+  </form>
+  <p id="warning" role="alert"></p>
+  <p id="status" role="status"></p>
+  <small>本机保存，每台琴只保留最近一次记录。</small>
+</section>
+</main>
+<script>
+const KEY = 'dongqing.tuning.v1';
+const initial = [
+  {id:'DQ-012',room:'A101',model:'雅马哈 U1',owner:'田青',state:'待处理',day:'2026-12-09',hz:440,memo:'新换琴凳已到。老师反映中音有拍音，周三午休时再听。'},
+  {id:'DQ-018',room:'A102',model:'珠江 UP118',owner:'何朔',state:'已完成',day:'2026-12-11',hz:440,memo:'调律完成，左踏板试过三次，回位正常。'},
+  {id:'DQ-020',room:'A103',model:'卡瓦依 K-300',owner:'田青',state:'已完成',day:'2026-12-12',hz:441,memo:'按合奏课要求记为 441，已和周老师一起核对。'},
+  {id:'DQ-015',room:'A105',model:'雅马哈 U3',owner:'何朔',state:'待处理',day:'2026-12-14',hz:440,memo:'靠窗换到内墙后头一次调律，周四上午空房。'},
+  {id:'DQ-022',room:'A106',model:'星海 120',owner:'田青',state:'待复查',day:'2026-12-14',hz:440,memo:'低音区连弹偶有杂响，单音没听出来，请带任课老师一起试。'},
+  {id:'DQ-031',room:'B201',model:'雅马哈 C3X',owner:'何朔',state:'待复查',day:'2026-12-15',hz:442,memo:'延音踏板松开时有一声轻响，下午排练后再听。'},
+  {id:'DQ-034',room:'B202',model:'卡瓦依 K-500',owner:'田青',state:'待处理',day:'2026-12-15',hz:440,memo:'例行调律，周三 10 点前可进。'},
+  {id:'DQ-029',room:'B203',model:'雅马哈 U1',owner:'何朔',state:'待复查',day:'2026-12-12',hz:439.5,memo:'中音复测仍偏低，等暖气开足后再约一次。'},
+  {id:'DQ-028',room:'B205',model:'珠江 UP121',owner:'何朔',state:'已完成',day:'2026-12-13',hz:440,memo:'日常调律完成，琴盖合页杂音已排除。'},
+  {id:'DQ-036',room:'B206',model:'雅马哈 U3',owner:'田青',state:'已完成',day:'2026-12-15',hz:440,memo:'按常规音高，全键试奏通过。'},
+  {id:'DQ-041',room:'C301',model:'卡瓦依 GX-2',owner:'田青',state:'待复查',day:'2026-12-15',hz:442,memo:'排练室，弦乐组反馈高音偏亮，明早合排再听。'},
+  {id:'DQ-042',room:'C302',model:'雅马哈 U1',owner:'何朔',state:'待处理',day:'2026-12-10',hz:440,memo:'寒假前例行调律，上午有课。'},
+  {id:'DQ-047',room:'C303',model:'珠江 UP118',owner:'何朔',state:'已完成',day:'2026-12-14',hz:440,memo:'整理完试奏，重复音正常。'},
+  {id:'DQ-038',room:'C305',model:'雅马哈 C2X',owner:'田青',state:'已完成',day:'2026-12-13',hz:441.5,memo:'供小厅合奏课使用，基准音随现场要求。'}
+];
+const el = id => document.getElementById(id);
+const form = el('entry');
+const keys = ['owner','state','day','hz','memo'];
+let active = null;
+let saved = null;
+let records = [];
+function load() {
+  try {
+    saved = localStorage.getItem(KEY);
+    const data = saved === null ? initial : JSON.parse(saved);
+    if (!Array.isArray(data) || !data.every(r => r && ['id','room','model','owner','state','day','memo'].every(k => typeof r[k] === 'string') && Number.isFinite(r.hz)) || new Set(data.map(r=>r.id)).size !== data.length) throw Error();
+    records = data;
+  } catch {
+    el('warning').textContent = '无法读取本机台账。请检查浏览器存储，原数据未改动。';
+  }
+}
+function refresh() {
+  const query = el('find').value.trim().toUpperCase();
+  const matches = records.filter(r =>
+    (r.room.toUpperCase().includes(query) || r.id.toUpperCase().includes(query)) &&
+    (!el('owner').value || el('owner').value === r.owner) &&
+    (!el('state').value || el('state').value === r.state));
+  el('count').textContent = matches.length ? '显示 ' + matches.length + ' 台，共 ' + records.length + ' 台' : '没有符合条件的琴';
+  const body = el('rows');
+  body.replaceChildren();
+  for (const r of matches) {
+    const tr = body.insertRow();
+    if (r.id === active) tr.setAttribute('aria-current','true');
+    const button = document.createElement('button');
+    button.textContent = r.room;
+    button.addEventListener('click', () => {
+      select(r);
+      if (window.innerWidth < 940) el('editor').scrollIntoView();
+    });
+    tr.insertCell().append(button);
+    for (const key of ['id','owner','hz','state','day']) tr.insertCell().textContent = r[key];
+  }
+}
+function select(r) {
+  active = r.id;
+  el('heading').textContent = r.room + ' · ' + r.id;
+  el('model').textContent = r.model;
+  el('status').textContent = el('warning').textContent = '';
+  form.hidden = false;
+  for (const key of keys) form.elements[key].value = r[key];
+  refresh();
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!active) return;
+  const fields = Object.fromEntries(keys.map(k => [k,form.elements[k].value.trim()]));
+  fields.hz = Number(fields.hz);
+  el('status').textContent = '';
+  if (fields.state === '待复查' && !fields.memo) {
+    el('warning').textContent = '请写明需要复查的情况。';
+    form.elements.memo.focus();
+    return;
+  }
+  const next = records.map(r => r.id === active ? {...r,...fields} : r);
+  try {
+    if (localStorage.getItem(KEY) !== saved) {
+      el('warning').textContent = '本机台账已在其他页面改动，请复制写下的内容后刷新。';
+      return;
+    }
+    const text = JSON.stringify(next);
+    localStorage.setItem(KEY,text);
+    saved = text;
+    records = next;
+    select(records.find(r => r.id === active));
+    el('status').textContent = active + ' 的记录已保存。';
+  } catch {
+    el('warning').textContent = '保存失败，请检查本机可用存储空间。';
+  }
+});
+for (const id of ['find','owner','state']) el(id).addEventListener('input',refresh);
+el('reset').addEventListener('click',() => {
+  for (const id of ['find','owner','state']) el(id).value = '';
+  refresh();
+});
+el('cancel').addEventListener('click',() => select(records.find(r => r.id === active)));
+load();
+if (records.length) select(records[0]);
+else refresh();
+</script>
+</body>
+</html>

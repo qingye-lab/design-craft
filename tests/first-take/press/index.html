@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>铅字间 · 藏书票试排</title>
+<style>
+  body { font: 16px/1.6 sans-serif; margin: 20px }
+  #proof { display: grid; place-content: center; width: 215px; height: 146px; text-align: center;
+    font-family: serif; border: 4px double #633524; color: #633524; margin: 12px 0 }
+  #proof.oval { border-radius: 50% }
+  #error { color: maroon }
+</style>
+<h1>藏书票试排</h1>
+<form id="order">
+  <label>署名 <input id="owner" value="沈青" required></label>
+  <small>去掉首尾空格后计 1 到 6 个字符</small>
+  <p>版式 <label><input type="radio" name="plate" value="frame" checked>方框</label>
+  <label><input type="radio" name="plate" value="oval">椭圆</label></p>
+  <label>份数 <select id="amount"><option>20</option><option>40</option><option>80</option></select></label>
+  <div id="proof"><strong id="print"></strong>藏书</div>
+  <p>制版 18 元，每张 2 元，合计 <output id="cost"></output> 元</p>
+  <p id="error"></p>
+  <button id="copy" type="button">复制印单</button>
+  <button type="reset">恢复样稿</button>
+</form>
+<p id="message"></p>
+<script>
+const get = id => document.getElementById(id);
+const order = get('order');
+function render() {
+  const who = get('owner').value.trim();
+  const oval = order.elements.plate.value === 'oval';
+  const count = Number(get('amount').value);
+  const cost = 18 + 2 * count;
+  get('print').textContent = who;
+  get('cost').value = cost;
+  get('proof').className = oval ? 'oval' : 'frame';
+  get('message').textContent = '';
+  get('error').textContent = !who || [...who].length > 6 ? '署名须为 1 到 6 个字符' : '';
+  get('copy').disabled = !!get('error').textContent;
+  return [who, oval ? '椭圆' : '方框', count + '张', cost + '元'].join('｜');
+}
+function loadLink() {
+  order.elements.plate.value = location.hash === '#oval' ? 'oval' : 'frame';
+  render();
+}
+order.oninput = render;
+order.onsubmit = event => event.preventDefault();
+order.onreset = () => setTimeout(render, 0);
+get('copy').onclick = async () => {
+  const line = render();
+  try {
+    await navigator.clipboard.writeText(line);
+    get('message').textContent = '已复制';
+  } catch {
+    get('message').textContent = '请手动复制 ' + line;
+  }
+};
+window.onhashchange = loadLink;
+loadLink();
+</script>
+</html>

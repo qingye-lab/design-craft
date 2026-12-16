@@ -1,27 +1,31 @@
 # WeChat Mini Programs · 微信小程序
 
-Design for entry from a chat, a device with a host-owned navigation area, and a user who may return after interruption. Check the project's base library, renderer and supported clients. Treat styling choices and runtime constraints separately.
+Load when targeting WeChat Mini Programs. WeChat can cold-start a deep page from a share card, interrupt edits for chat, or resume an old stack. Check base library, renderer (WebView vs. Skyline), and supported clients first; prefer native navigation and host components (`open-type` buttons) where they fit.
 
-## Entry and return
+## 1. Entry, Return & Permissions
 
-- Trace ordinary navigation, a cold start from a shared card or QR code, and a warm return. Confirm the destination, route parameters, account and access rights. An expired or inaccessible share needs an explanation and a safe destination, not an endless login loop. Don't put sensitive content in a share title, preview or route.
-- In custom navigation, if `getCurrentPages().length === 1` on a non-home, non-tab page, Back has nowhere to go. Offer a real route such as `回首页`. Use `wx.switchTab` for a configured tab destination; consider `wx.reLaunch` for a non-tab root when resetting the stack is intended. Don't show redundant Home on a root or wipe a useful stack to simulate Back.
-- Respect the existing navigation depth and tab model. Replace an intermediate step only when returning to it would be wrong. Test repeated drill-down, cancel and return from authorization. Reconcile visible state when a previously open page becomes active again.
-- Offer public value before login when possible. For protected tasks, explain why access is needed, request only the relevant permission and handle refusal without discarding safe work. Authentication, privacy consent and device permissions are different decisions.
+| Arrival | Required behavior |
+| --- | --- |
+| **From a list** | Back restores scroll and selection; never reset a useful stack |
+| **Cold start from share / QR** | Validate route, object, and access. With custom nav and `getCurrentPages().length === 1` on a non-home, non-tab page, provide a real exit (e.g., `回首页`); handle expired/revoked links safely |
+| **Warm return / canceled auth** | Revalidate account, permissions, and revision before restoring drafts; hide protected content if access changed; keep safe drafts scoped to the right account |
 
-## Host geometry
+- Test a shared card opening an editor: edit a field, switch to chat, return after an access or data change—revalidate before restoring drafts and never claim saved on refresh.
+- [`wx.switchTab`](https://developers.weixin.qq.com/miniprogram/dev/api/route/wx.switchTab.html) requires a tab path without query params and closes non-tab pages—guard unsaved edits first. Reserve `wx.reLaunch` for intentional stack resets.
+- Keep private data out of share titles, cover images, and route params. Separate login, privacy consent, and device permissions; request at point of need and support refusal.
 
-Prefer host navigation when it serves the task. Under `navigationStyle: "default"`, keep page actions out of the system capsule. For custom navigation:
+## 2. Host Capsule & Safe-Area Geometry
 
-1. Read the available window and status bar with `wx.getWindowInfo()` and capsule geometry with `wx.getMenuButtonBoundingClientRect()` where supported. Check for missing, zero or inconsistent values. Use the project's verified fallback and keep actions in-page if safe clearance cannot be established.
-2. In a common coordinate space, align Back and title to the capsule's vertical center. A symmetric starting estimate for the **total header including status bar** is `menu.bottom + (menu.top - statusBarHeight)`. Reserve at least `windowWidth - menu.left` plus a gap on the right. Don't add the status bar twice. Check title centering against both left actions and the capsule.
-3. Recompute after a relevant window change. Reserve space once for fixed footers, sheets and custom tabs, including `env(safe-area-inset-bottom)` where supported. Check that the host hasn't already inset the content. Open the keyboard at the last field and confirm the submit action, focused line and final list row remain reachable.
+With custom navigation, keep the system capsule clear:
+1. Read [`wx.getWindowInfo()`](https://developers.weixin.qq.com/miniprogram/dev/api/base/system/wx.getWindowInfo.html) and [`wx.getMenuButtonBoundingClientRect()`](https://developers.weixin.qq.com/miniprogram/dev/api/ui/menu/wx.getMenuButtonBoundingClientRect.html). Capsule coordinates use the **screen** origin—confirm window origin before combining values, with a verified fallback keeping actions inside page flow if readings fail.
+2. For a full-screen window sharing that origin: symmetric header height (including status bar) = `menu.bottom + (menu.top − statusBarHeight)`; reserve `windowWidth − menu.left` + gap on the right; vertically align custom controls to the capsule center; test the longest title between left actions and capsule.
+3. Recompute on resize. Apply the bottom safe-area inset **once** across fixed footers, custom tabs, and sheets (account for host padding before `env(safe-area-inset-bottom)`). With keyboard up, keep the last field, error, and submit reachable.
 
-## Typography, feedback and cost
+## 3. Units, Color, Lists & Share Continuity
 
-- Keep system measurements in `px`; use `rpx` for fluid proportions where useful. Don't let a fluid scale shrink readable text or touch targets. Prefer system CJK fonts. Check long names, multi-line buttons, caregiver/large-font modes, nested heights and actual line breaks on both major mobile platforms.
-- Use native button semantics and supported `open-type` actions where appropriate. A short `wx.showToast` can acknowledge completion. Keep errors, recovery and important information in the page. Verify the actual host rendering rather than relying on a fixed character limit.
-- Match the project's existing component library. Align host navigation, tab and page colors when enabling dark mode; check `theme.json` and WXSS together. Inspect pressed, selected, loading, disabled and authorization-denied states.
-- Use stable `wx:key` values and targeted `setData` paths for changed items. Avoid sending a whole collection on each keystroke. Check long lists on the configured renderer. When handling pull-to-refresh, call `wx.stopPullDownRefresh()` on every exit, including failure, for example in `finally`.
+- **Units (`rpx` vs. `px`):** `rpx` scales across 750 rpx—use for fluid proportions, **never** to shrink text or targets. Keep host math in `px`, body ~16–17 px, frequent targets ≥ 44 px, and test iOS/Android CJK fonts and large-text mode.
+- **Color (`oklch`):** Many mini-program WebViews cannot parse `oklch()`; emit hex values preserving contrast roles ([Visual Craft & Motion](visual-craft.md)). Verify dark mode across host bars, `theme.json`, and WXSS together.
+- **Lists & feedback:** Use brief `wx.showToast` only when the result stays visible; anchor errors/recovery on the page. Use stable `wx:key` and targeted path `setData` (never resend full lists per keystroke); call `wx.stopPullDownRefresh()` on both success and failure.
+- **Share cover → landing:** Carry the cover's recognition anchor into a shallower crop on entry with the next action in thumb reach; keep essential copy in the page itself.
 
-Verify the affected routes in WeChat DevTools and, where available, a real client. Disclose which client, renderer and entry paths were tested. Browser approximations don't verify the capsule, host prompts, native keyboard, share return or runtime performance.
+Report tested entry paths, renderer, and clients. Distinguish DevTools from real WeChat clients for capsule alignment, keyboard push, permissions, share return, and performance.

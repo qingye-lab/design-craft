@@ -1,73 +1,101 @@
 ---
 name: design-craft
 description: >-
-  Design, implement, refine, or critique interfaces and user flows for Web, iOS, iPadOS, macOS, and WeChat Mini Programs (微信小程序). Use for UI redesigns, mockups, visual hierarchy, interaction and motion, Chinese/CJK typography, and requests like “为什么丑”, “更高级”, “有质感”, or “更丝滑” about a screen. Not for non-visual refactors, backend work, or isolated copy edits.
+  Design, build, upgrade, rebuild, or review interfaces and user flows for Web, iOS, iPadOS, macOS, and WeChat Mini Programs (微信小程序): websites, apps, tools, dashboards, components, and design systems. Turns vague taste requests ("高级", "有质感", "更丝滑", "大气", "为什么丑", "去 AI 味") into product-appropriate structure, progressive disclosure, visual craft, and verified interaction. Use for new UI, single-screen lifts, full rebuilds, local polish, and read-only critiques. Skip backend work, non-visual refactors, and isolated copy edits.
 metadata:
-  version: "2.1.0"
-  short-description: Design, refine, and critique UI around one clear purpose
+  version: "3.0.0"
+  short-description: Turn taste into deliberate, verified UI craft
 ---
 
-# Design Craft · 一处为主，无一偶然
+# Design Craft
 
-**One center, nothing by accident.** What did someone come here to see, do, or feel? Make that the easiest thing to perceive. The center can be a relationship: in a subtitle editor, the overlap between two lines matters more than either line alone. It needn't be a large object, a button, or in the middle.
+**Derive every screen from first principles: why the user opens it, who they are, what they need before and right after acting, and how they close the loop.**
 
-Ask of each choice: **What gets harder if this goes away? What gets easier if it changes?** Apply that test to familiar defaults and to your most attractive idea. An orderly screen can still be wrong.
+Ordinary AI interfaces design *inward from a feature checklist*: they split arrival space for unopened details, stack outer metadata into bloated drawer headers, separate cause from effect across mutually exclusive tabs, wrap every row in boxes, and invent fake summaries or helper prose. Think outward from the real user and loop first, finish every control to product quality, and rework the live render against that loop.
 
-## Establish the brief
+## 1. Authority and the Floor
 
-Identify the deliverable, platform, actual surface and state, constraints, and how much change the person invited. Do this from available evidence; don't turn it into an intake form. A code refactor is not permission to redesign. “先别改” rules out edits, not a requested proposal. A proposal is not permission to ship it.
+Higher authority overrides lower:
+1. **Current request**, including explicit taste or boldness ("要炫酷 / 大胆创新" is a requirement, not a risk).
+2. **Prior explicit human decisions** for this product (their own words and approved work—never agent summaries, unseen code, or accidental defaults).
+3. **Project design system** (`DESIGN.md`, tokens, existing components).
+4. **Domain material, task frequency, and platform norms.**
+5. **Your design judgment.**
 
-| Request | How far to go |
+**The Floor** (no style request may override):
+- **Truthful, domain-authentic reality:** never invent metrics, permissions, writes, or fake AI summaries/magic-fix buttons that a real tool could not produce. Never show saved/sent/done before confirmation; leave unknown outcomes open until checked. Trigger simulated failures naturally through real user actions—never via pre-mounted error cards, developer checkboxes, or demo disclaimers.
+- **Work survives:** drafts, selection, scroll, and focus survive resize, interruption, failure, and account checks.
+- **WCAG 2.2 AA operable:** text ≥ 4.5:1 (large ≥ 3:1), controls/focus ≥ 3:1, visible keyboard focus, no hover-only actions, targets ≥ 24 px (≥ 44 px frequent touch), 200% text and 320 px reflow without loss, plus native Apple/WeChat equivalents—achieved cleanly without bolting extra widgets onto the chrome.
+- **Zero UI narration:** state the object, consequence, or recovery concisely—then stop. Never write helper paragraphs or lecture boxes explaining what controls already show.
+- **Verified claims only:** inspect with the best available permitted tool (never tied to a specific one); never trigger real external/destructive effects to demo. Source cannot prove appearance; a still cannot prove behavior; a sample cannot prove conformance.
+
+## 2. Classify the Task and Gate
+
+Separate three independent judgments before designing:
+1. **Change scope** (governs authority and gates below).
+2. **Product drive:** *Operate* (speed, calm focus, direct control), *Read / Compare* (scan rhythm, aligned comparison), *Trust / Commit* (certainty, zero surprise), or *Persuade / Experience* (emotion, point of view, memorable pacing). Different screens in one product can carry different drives.
+3. **Exploration latitude:** separate *visual volume* from *innovation locus*. A calm tool stays visually quiet and achromatic yet delivers crisp desktop craft and effortless flow; an expressive site pushes composition, scale, and art direction beyond category clichés; polish and utility screens keep latitude low.
+
+| Scope | Action | Gate |
+| --- | --- | --- |
+| **Review** / "为什么丑" / screenshot-only | Read-only audit; touch zero code or notes. Load [Review & Diagnosis](references/review.md). | None |
+| **Propose / compare** ("先出方案") | Deliver rendered mockups or written proposals outside product files. | None |
+| **Local fix / polish** ("小修 / 打磨") | Inherit existing direction—**never force a signature flourish**. Fix smallest owning layer; check siblings. | Build directly |
+| **Single-screen lift** ("把这页做高级") | Open layout, craft, and interaction on this screen; keep brand, nav, core flows. Load [Existing Product](references/existing-product.md). | Build directly; matched before/after |
+| **New UI** ("新建") | Run §3 end-to-end. Diverge internally first; never interrogate for design terms. | **Build recommended direction directly.** For wide-open/flagship briefs, attach 1–2 distinct contrasting previews or trade-offs; for focused briefs, note the runner-up tested |
+| **Full rebuild / whole project** ("重构 / 重新设计") | Run Two-Level Pass below. Load [Existing Product](references/existing-product.md) for rebuilds. | **Rebuild gate:** before editing product code, show rendered key-screen previews of **2–3 distinct directions** (with trade-offs and recommendation) + prior decisions to overturn (with sources); build after confirmation unless waived |
+| **Code-only refactor** | Preserve appearance and behavior intact. | None |
+
+**Two-Level Pass:**
+- **Whole project / rebuild / design system:** Before drawing every screen, settle (a) core product positioning, user loop priorities, and (for rebuilds) a capability inventory so nothing is dropped; (b) destinations, navigation, and return state; (c) shared rules (one job → one control, disclosure pattern, states, visual tokens). **Prove shared rules on the 2–3 most different/hardest screens first**, save to `DESIGN.md`, then roll out screen by screen; reopen shared rules if one screen breaks them.
+- **Single screen in an existing product:** Read the product pass already in its code, screens, `DESIGN.md`, and human decisions. Never create stray `DESIGN.md` files for one-off demos or reviews.
+
+## 3. Workflow: First Principles → Co-Evolved Form → Live Rework
+
+Skip Steps 1–3 for local fixes; use [Review & Diagnosis](references/review.md) for critiques.
+
+1. **Derive First Principles (Four Questions Before Any Layout).** Answer these about the *real product*, not the prompt's feature checklist:
+   - **Why do they open it?** What single end-to-end work loop are they closing? Anything outside that loop earns no primary space.
+   - **Who are they?** Their expertise, usage frequency, what raw signals they read natively, and what they treat as noise. Never invent domain-fake summaries, hand-holding prose, or magic-fix buttons that real tools of this kind cannot have.
+   - **What do they see at rest vs. the instant they click/act?** Resting view shows only what is needed to orient, filter, or pick. Opening an item **never echoes outer list metadata as a stacked header wall**—it immediately brings the **cause and effect** needed for the next decision into view together (e.g., Request beside/above Response in a debugger; live specimen beside edits in a type tool), never forcing tab-flipping between them.
+   - **How do they close the loop?** Keep frequent loop controls beside the artifact being modified; tuck occasional side utilities (`Copy cURL`, exports, secondary options) into overflow or context menus; return (`Esc` / close) restores place, selection, and focus.
+2. **Co-Evolve Structure and Art Direction.** Explore 2–3 distinct directions where spatial hierarchy, disclosure, tonal layering, typography, color, and control finish grow together from Step 1—beating both generic AI layouts (default-open master-detail splits, centered hero + 3 cards) and first-reflex category clichés.
+3. **Commit a 4-Line Design Brief (Before UI Code).** Keep it tight in your plan/reasoning (write to `DESIGN.md` only for project work or existing records):
+   - **User & Core Loop:** who they are, why they're here, the exact start-to-finish loop, and what domain-fake fluff is ruled out.
+   - **Resting View → Post-Click View:** what owns arrival vs. what opens on intent—explicitly naming what **cause + effect appear together** after clicking and which low-frequency utilities tuck into overflow/context triggers.
+   - **Visual & Control Stance:** tonal surface hierarchy, chrome quietness, concrete taste levers for this product, and the stop line.
+   - **Falsifiable Check:** one rendered or interactive condition separating this direction from the runner-up—if both pass it, sharpen it.
+4. **Build Real Behavior & Finished Craft Together.** Reuse project components first; implement authentic data, tonal surface layering, crafted controls (never raw wireframe chrome), and real triggered states obeying §4.
+5. **Render, Critique Against the Loop, and Rework.** Inspect the live render—both resting arrival and post-click loop—with the best available permitted tool (if unavailable, audit computed geometry and mark visuals unverified). **Never rubber-stamp your brief.** Run three passes:
+   - **Loop & focus pass:** verify arrival belongs strictly to the primary job, and after clicking the user immediately sees cause + effect without a bloated repeated-metadata header or forced tab-flipping.
+   - **Chrome & copy purge:** strip boxes/pills from repeated rows; keep routine tool values achromatic; downgrade utilities to borderless ghost/icon controls and tuck rare exports into overflow; eliminate bulky pre-mounted callout boxes, raw wireframe sliders/steppers, habitual eyebrows (`01 / ...`), and narrating copy.
+   - **Fix the single weakest flaw & stress-test** in the hardest state (minimum width, 200% text, longest mixed string, empty/error, real input).
+
+## 4. Five Craft Rules
+
+1. **Derive every surface from the user's loop.** Arrival serves orientation and selection; secondary views open on intent with a compact single-line chrome bar and immediately pair the cause and effect needed for the next step—never echoing outer list metadata into a multi-row header billboard, never splicing warning banners into lists, and deleting all UI-narrating prose and redundant eyebrows.
+2. **Quiet chrome, crafted controls.** Only one primary action per surface gets a solid fill; utility actions stay borderless ghost/icon controls and occasional side exports live in overflow/context menus. Never box every row's status or tag in a pill; never ship raw wireframe controls (default sliders, bolted `[-][+]` steppers, rigid form boxes) or bulky colored lecture callouts (`原因：/ 修法：`).
+3. **Domain-authentic and cliché-free.** Strip name and logo: tonal layering, genuine raw domain signals (never invented summaries or fake magic-fix buttons), typography, and pacing must fit this product and its users. Keep daily tools ~90% achromatic so real anomalies stand out; on expressive sites, escape generic templates and first-reflex category clichés.
+4. **Keep every promise truthful.** Affordances, metrics, permissions, and controls match real capability. Acknowledge input immediately, confirm before showing success, preserve drafts/selection/scroll/focus through failure and resize, and surface failures naturally at the point of failure without reflowing active lists.
+5. **Hold up in the hardest real state.** Verify longest mixed CJK/Latin strings, empty/error states, narrowest widths, enlarged text, and real input (keyboard, touch, IME) cleanly—never meeting accessibility by bolting clunky extra widgets onto the interface.
+
+## 5. On-Demand References
+
+Read **only** the notes whose condition applies:
+
+| Load when… | Reference |
 | --- | --- |
-| Review or explain only, “为什么丑” | Stay read-only, including project notes. Use the [critique protocol](references/critique-protocol.md) instead of the design and implementation steps below. Stop at findings and recommendations. |
-| Review **and fix** | Diagnose first, then carry out the authorized changes. Don't stop at a report or silently expand a fix into a rebuild. |
-| Fix, extend, polish | Keep the accepted identity, structure and working shortcuts. Resolve the cause, including affected siblings in scope. No concept deck for a broken toolbar. |
-| Propose, mock up or explore | Deliver in the requested medium, not product edits. A text-only proposal needs no renders. For a disputed detail, vary just that detail in context. |
-| Transform a screen / 单页跃升 | Open its composition, material and interactions. Keep product identity, navigation and core flows, including indirect effects of shared changes. Compare directions before implementation. |
-| Rebuild an existing experience | Reconsider the structure. Show what would change, especially prior decisions. Resolve structural choices before rendering finished pages. |
-| Build a new surface | Choose a strong direction and build. In an existing app, inherit the surrounding contracts. Prove the defining screen with real content before multiplying it. |
+| Translating taste cues, component finish, de-boxing, achromatic tools, CJK/mixed type, color/dark mode, or motion | [Visual Craft & Motion](references/visual-craft.md) |
+| Designing post-click loops, on-demand expansion, async flows, batch ops, filters, forms, or failure states | [States & Interactions](references/states-and-interactions.md) |
+| Lifting a screen, rebuilding an existing product, or reconciling prior decisions vs. live code | [Existing Product](references/existing-product.md) |
+| Running a read-only critique, screenshot audit, or "为什么丑 / 去 AI 味" diagnosis | [Review & Diagnosis](references/review.md) |
+| Targeting Web (container reflow, 200% zoom, keyboard/ARIA, media crops, WCAG 2.2 AA) | [Web](references/platform-web.md) |
+| Targeting iOS, iPadOS, or macOS (window adaptation, Dynamic Type, materials, Mac commands) | [iOS, iPadOS & macOS](references/platforms-apple.md) |
+| Targeting WeChat Mini Programs (share cold-start, capsule math, `rpx`/hex, `setData`) | [WeChat Mini Programs](references/platform-miniapp.md) |
 
-For a leap or rebuild, normally show rendered alternatives and get a choice before changing product code. If the person has already chosen a direction and asked to implement it, build that choice without another round of concepts. “Decide and implement” waives intermediate reviews, **not scope limits**. Honor requested pauses. Proceed on unambiguous work; ask one focused question only when the answer materially changes it.
+## 6. Deliver
 
-**Decision order:** current brief → earlier explicit choices for this surface → project system → content, platform and frequency → your judgment. Reuse, extend, then invent. A user's taste can override a recipe, even on a utility screen. Name a real trade-off and offer a way to keep the feeling without sacrificing the task.
-
-**Non-negotiable:** truthful data, available actions, privacy, recoverable work and accessible operation. Label samples; never invent proof, success, permissions or Undo. Do not cause destructive or external effects to demonstrate a flow. Preserve work through failure. Keep input, focus, contrast, safe areas, motion and target sizes appropriate to the platform.
-
-## Decide what leads
-
-On an existing product, distinguish **Decided** (what the person chose) from **As it is** (what the target build actually does). For a small fix, check just the affected path. For redesigns, conflicting evidence, or handoffs, use [existing-product.md](references/existing-product.md): reconcile versions, then work from **framework → foundations → pages → hierarchy**. Start at the earliest unsettled layer; don't reopen settled ones.
-
-Find a specific organizing idea:
-
-- **Doing:** who is deciding what, on which facts, and with what consequence? Trace entry → action → outcome → return. Compare the current and proposed effort from the *same starting point*. Don't make a one-step paste into paste plus confirmation without a reason.
-- **Reading or comparing:** what must be understood together? Put the evidence on shared edges, in reading order, or on a common scale. A pair can be the center. A missing fact is a product gap; styling won't supply it.
-- **Remembering or feeling:** what should stay in memory after the surface is gone? Choose the subject, image, scale, rhythm or interaction that can carry it. Give that choice room by quieting its competitors.
-
-When the visual direction is open, use [art-direction.md](references/art-direction.md). Translate “高级” into visible choices rather than asking for a definition. Compare genuinely different organizing ideas. State the recommendation in plain language: **what will lead, how the design makes it visible, and what it costs**. For a local fix, serve the center already there.
-
-## Carry it through
-
-Shape the frame to the content. Check the real count and longest names at normal and minimum size before choosing panes or a grid. Keep comparison and editing space where the work happens. Use a single view when detail adds nothing. Don't fabricate a destination for symmetry or hide an important action to clean up a screenshot.
-
-Design the transition, not just the best-looking frame. If the layout changes after the first action, show **both sides**. Keep orientation, input and a way back. Write interface copy directly in its language; remove narration, not names, reasons or recovery instructions.
-
-Read only what changes a decision:
-
-| When working on… | Reference |
-| --- | --- |
-| First use, empty results, loading, errors, retries, destructive or asynchronous actions | [States and flows](references/states-and-flows.md) |
-| Color, type, spacing, controls, dense data, forms, Chinese and mixed scripts | [Visual craft and CJK](references/craft-and-cjk.md) |
-| Gestures, animation, latency or interruption | [Motion and feel](references/motion-and-feel.md) |
-| Browser layouts, semantics, responsive behavior, keyboard and accessibility | [Web](references/platform-web.md) |
-| Native navigation, windows, text scaling or materials | [iOS, iPadOS and macOS](references/platforms-apple.md) |
-| Capsule, shared entry, host navigation or mobile input | [WeChat Mini Programs](references/platform-miniapp.md) |
-
-## Judge the result
-
-Use available, permitted tools for the target build. Don't install a dependency solely for inspection. Match verification to what could break:
-
-1. **Whole.** Inspect the final render at intended size before showing it. Is it good to look at? Shrink it: does the right thing still lead, followed by the right evidence? Compare against the prior build for regressions and the approved direction for fidelity. For every claimed leap, try swapping in another product's content. If nothing would need to change, revisit the idea.
-2. **Edges.** Check the smallest supported container, fullest relevant state, long strings, active languages and themes. Look inside toolbars, popovers and scroll areas. Check text and state contrast, visible focus and reduced motion where applicable. Look for missing functions and unintended shifts, not just collisions.
-3. **Behavior.** For interactive work, exercise the main path and its likeliest failure or interruption safely: **action → expected → observed**. Check focus, saved work, back navigation and runtime errors. A screenshot cannot verify behavior; source cannot verify appearance. Recheck affected cases after the last fix.
-
-Lead with the verdict in the person's language. For a leap, distinguish a new idea from a tidy version of the old one. Say what changed and why, what was protected or intentionally traded away, and what you verified where. Correct earlier assumptions. If code changed but the target wasn't run, say **implemented, not verified on [target]**. Label mockups as mockups. Keep the report proportional. No scores, invented measurements, or ritual next question.
+Lead with the result (and render when available) in the user's language, then briefly report:
+- **First-principles & craft moves:** the core user-loop decision, the 2–4 concrete craft moves producing the effect, what stays closed until summoned and how cause + effect appear after clicking, plus contrasting directions/trade-offs on open explorations.
+- **Lifts & rebuilds:** matched before/after and what was kept vs. overturned.
+- **Honest verification:** how the falsifiable check held up, the weakest flaw found and fixed on rework, and what was verified (renderer, viewports, states, input) vs. unverified.

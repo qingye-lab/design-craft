@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060e16">
+<title>折返跑 / TURN · 城市夜跑接力报名</title>
+<style>
+:root {
+  color-scheme:dark;
+  --ink:#f6f6f4; --paper:#050e16; --baton:#ff5c2b; --accent:#ff815e;
+  --line:#374047; --secondary:#aab2ba; --warning:#ffb28e;
+  font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--paper); -webkit-font-smoothing:antialiased;
+}
+* { box-sizing:border-box }
+body,h1,h2,p,fieldset,legend,dl,dd { margin:0; padding:0 }
+button,input { font:inherit; border-radius:0; color:inherit; margin:0 }
+button { cursor:pointer; border:none }
+svg { display:block }
+[hidden] { display:none!important }
+::selection { background:#fb5b29; color:#08090b }
+main { display:grid; grid-template-columns:minmax(0,1.52fr) minmax(425px,1fr); min-height:100vh; min-height:100svh }
+.poster {
+  container-type:inline-size; color:white; position:relative; isolation:isolate;
+  min-width:0; min-height:min(49vw,70rem); display:flex; flex-direction:column; justify-content:space-between;
+}
+/* Protect the handoff on tall screens. The last light streak ends before the controls. */
+.poster::before {
+  content:""; position:absolute; z-index:-1; inset:50% auto auto 0;
+  width:103%; height:min(100%,145cqw); transform:translateY(-50%);
+  background:linear-gradient(#030a128a,transparent 35%,transparent 71%,#030a12ac),url("media/handoff.webp") 50% 52%/cover;
+  mask-image:linear-gradient(to right,black 78%,transparent),linear-gradient(transparent,black 8%,black 88%,transparent);
+  mask-composite:intersect;
+}
+.poster-head { margin:6.2cqw 6.5cqw 0 7.35cqw }
+h1 { display:flex; flex-wrap:wrap; gap:2.4cqw; align-items:center; font-size:max(1.125rem,3.7cqw); font-weight:800; line-height:1.1 }
+.wordmark { width:40cqw; margin-left:-1.2cqw }
+h1 span { transform:skew(-10deg); letter-spacing:-.035em; -webkit-text-stroke:.015em }
+.kind { margin-top:2.3cqw; font-size:max(.92rem,1.98cqw); letter-spacing:.21em; font-weight:500; line-height:1.3 }
+.venue { display:flex; flex-wrap:wrap; gap:3cqw; align-items:baseline; margin:0 7.35cqw 6.6cqw; font-size:max(1rem,2.55cqw); font-weight:550; letter-spacing:.06em }
+.venue time { font-size:11.2cqw; margin-left:-.85cqw; line-height:.89; font-weight:450; letter-spacing:-.066em; font-variant-numeric:proportional-nums }
+.venue time span { color:var(--baton) }
+.entry { container:signup / inline-size; display:grid; padding:clamp(2rem,6.5vh,6rem) clamp(2.25rem,6.2vw,8rem) clamp(2rem,6.5vh,6rem) clamp(1.75rem,3.4vw,5.5rem); align-items:center; min-width:0 }
+.slot { max-width:28rem; min-width:0; margin-inline:auto; width:100% }
+.entry-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:flex-start; gap:.8rem }
+.track { margin-top:.3rem; width:3rem; transform:skew(-14deg); color:var(--baton) }
+h2 { font-size:clamp(2rem,2.7vw,2.7rem); font-weight:650; line-height:1.22; letter-spacing:-.025em }
+.intro { display:flex; flex-wrap:wrap; align-items:center; color:var(--secondary); margin-top:.78rem; gap:.55rem; line-height:1.5; font-size:.97rem }
+.intro span + span::before { content:"·"; margin-right:.55rem }
+form { margin-top:clamp(2.05rem,5.6vh,3.5rem) }
+fieldset { border:none; min-width:0 }
+legend, .team-label { font-size:.91rem; font-weight:600; display:block; margin-bottom:.72rem; line-height:1.4 }
+.heats { display:grid; grid-template-columns:minmax(0,1fr); border-top:1px solid var(--line) }
+.heat { display:flex; cursor:pointer; min-width:0; position:relative }
+.heat input { position:absolute; inset:0; width:100%; height:100%; opacity:0; z-index:1; cursor:pointer }
+.face { border-bottom:1px solid var(--line); display:flex; flex:1; align-items:center; justify-content:space-between; gap:.6rem; padding:.97rem 0; transition:color .16s }
+.face strong { font-size:1.64rem; font-weight:500; line-height:1.12; letter-spacing:-.035em; font-variant-numeric:tabular-nums }
+.status { display:flex; align-items:center; gap:1rem; font-size:.855rem; line-height:1.3; color:var(--secondary) }
+.status::after { content:""; display:block; flex:none; box-sizing:border-box; width:1.22rem; height:1.22rem; border:1px solid #83919b; border-radius:50%; transition:box-shadow .15s }
+input:checked + .face { color:var(--accent); border-bottom-color:var(--accent) }
+input:checked + .face .status { color:inherit; font-weight:550 }
+input:checked + .face .status::after { background:var(--baton); border-color:var(--accent); box-shadow:inset 0 0 0 4px var(--paper) }
+input[disabled] { cursor:not-allowed }
+fieldset:disabled input:not([disabled]) { cursor:wait }
+input[disabled] + .face { color:#89939c }
+input[disabled] + .face strong { text-decoration:line-through; text-decoration-thickness:1px }
+input[disabled] + .face .status::after { border:0; background:linear-gradient(#989a96,#989a96) center / 65% 1px no-repeat }
+.team { margin-top:clamp(1.55rem,4vh,2.35rem) }
+.team-label { margin-bottom:.18rem }
+#team { display:block; background:transparent; width:100%; border:none; border-bottom:1px solid #697077; line-height:1.5; font-size:1.0625rem; padding:.8rem 0; caret-color:var(--accent) }
+#team::placeholder { color:#969da5; opacity:1 }
+#team[aria-invalid=true] { border-color:var(--warning) }
+.notice { color:var(--warning); margin-top:.78rem; font-size:.92rem; line-height:1.48; text-wrap:pretty }
+.notice:empty { display:none }
+.action { background:transparent; color:var(--ink); font-weight:550; font-size:1.14rem;
+  display:flex; align-items:center; gap:1rem; width:fit-content; max-width:100%; padding:.25rem 0;
+  min-height:48px; margin-top:clamp(1.65rem,4.5vh,2.6rem); text-align:left; transition:color .16s,transform .16s }
+.action svg { width:4.2rem; height:2.45rem; padding:.6rem 1.08rem; border-radius:3rem; color:var(--paper); background:var(--baton); flex:none; transition:transform .16s }
+.action:active { transform:scale(.99) }
+.action:disabled { cursor:wait; opacity:.78 }
+.disclaimer { margin-top:.75rem; font-size:.8rem; line-height:1.5; color:var(--secondary) }
+.heat input:focus-visible + .face, button:focus-visible, #team:focus-visible, #success-title:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+@media(hover:hover) {
+  .heat:hover input:enabled:not(:checked) + .face .status::after { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) }
+  #team:hover { border-bottom-color:var(--ink) }
+  .action:enabled:hover { color:var(--accent) }
+  .action:enabled:hover svg { transform:translateX(5px) }
+}
+#receipt { padding:1.5rem 0; margin-top:2rem; border-block:1px solid var(--line) }
+#receipt dt { color:var(--secondary); font-size:.94rem }
+#receipt dd { font-size:1.34rem; font-weight:600; margin-top:.38rem; overflow-wrap:anywhere }
+#receipt dd + dt { margin-top:1.55rem }
+#receipt #result-time { font-size:3.5rem; font-weight:500; color:var(--accent); letter-spacing:-.045em }
+#receipt #result-time span { color:var(--ink); font-size:1.19rem; letter-spacing:0 }
+#done p { margin-top:1.2rem; line-height:1.55; font-size:.94rem; color:var(--secondary) }
+@media(max-width:850px) {
+  main { display:block }
+  .poster { height:clamp(18rem,86vw,45rem) }
+  .poster::before { width:100%; mask-image:linear-gradient(black 78%,transparent); background-position:center 51% }
+  h1 { font-size:max(1rem,4cqw) }
+  .wordmark { width:37cqw; margin-left:-1cqw }
+  .kind { font-size:max(.8rem,2.5cqw); letter-spacing:.1em }
+  .poster-head { margin:5.5cqw 5.65cqw 0 }
+  .venue { margin:0 5.65cqw 5cqw; font-size:max(.875rem,3.1cqw) }
+  .entry { padding:1.55rem 5.65vw max(1.5rem,env(safe-area-inset-bottom)) }
+  .slot { max-width:33rem }
+  h2 { font-size:1.65rem }
+  .intro { margin-top:.42rem; font-size:.9rem }
+  .track { width:2.35rem; margin-top:.2rem }
+  form { margin-top:1.35rem }
+  .face { padding:.73rem 0 }
+  .face strong { font-size:1.35rem }
+  .status { gap:.75rem }
+  .team { margin-top:1.35rem }
+  #team { padding:.65rem 0; font-size:1rem }
+  .action { margin-top:1.35rem }
+  .disclaimer { margin-top:.85rem }
+}
+@container signup (max-width:16rem) {
+  .intro { gap:.45rem }
+  .intro span + span::before { display:none }
+  .entry-head { display:block }
+  .track { display:none }
+  .face { flex-wrap:wrap; gap:.3rem }
+  .status { gap:.4rem }
+  .action { gap:.65rem; font-size:1rem }
+  .action svg { width:3.2rem; height:2rem; padding:.58rem .8rem }
+  #receipt #result-time { font-size:2.55rem }
+  #receipt #result-time span, #final-heat { display:block }
+}
+@container signup (max-width:11rem) {
+  .action svg { display:none }
+  .intro { display:block }
+  .intro span { display:block }
+  .action { color:var(--accent) }
+  .action span { text-wrap:balance }
+}
+@media(prefers-reduced-motion:reduce) { *, *::after { transition:none!important } }
+@media(forced-colors:active) {
+  .poster { background-image:none }
+  .poster::before { display:none }
+  .heat input { opacity:1; width:1rem; height:1rem; right:0; top:50%; left:auto; transform:translateY(-50%) }
+  .status::after { visibility:hidden }
+  .action { border:2px solid ButtonText }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="poster" aria-labelledby="identity">
+    <div class="poster-head">
+      <h1 id="identity">
+        <svg class="wordmark" viewBox="0 0 579 124" fill="currentColor" role="img" aria-label="TURN">
+          <g transform="translate(24 2) skewX(-11)">
+            <path d="M0 0h127v27H82v93H45V27H0Z"/>
+            <path d="M134 0h37v67c0 19 9 27 30 27s30-8 30-27V0h37v69c0 33-21 53-67 53s-67-20-67-53Z"/>
+            <path fill-rule="evenodd" d="M278 0h84c31 0 48 13 48 38 0 18-9 29-26 35l32 47h-43l-26-42h-32v42h-37zm37 27v25h43q15 0 15-13T355 27Z"/>
+            <path d="M422 0h41l56 72V0h36v120h-40l-57-73v73h-36Z"/>
+          </g>
+        </svg>
+        <span>折返跑</span>
+      </h1>
+      <p class="kind">城市夜跑接力</p>
+    </div>
+    <div class="venue">
+      <time datetime="11-14" aria-label="11 月 14 日">11<span>.</span>14</time>
+      <p>西岸旧货场</p>
+    </div>
+  </section>
+<section class="entry" aria-label="本季报名">
+    <div class="slot">
+      <div id="registration">
+        <header class="entry-head">
+          <div>
+          <h2>组队报名</h2>
+          <p class="intro"><span>每队 4 人</span><span>4 × 800 米</span></p>
+          </div>
+          <svg class="track" viewBox="0 0 65 40" fill="none" stroke="currentColor" stroke-width="4.2" aria-hidden="true">
+          <path d="M13 3H44a17 17 0 0 1 0 34H4M10 10H44a10 10 0 0 1 0 20H7M7 17H44a3 3 0 0 1 0 6H10"/>
+        </svg>
+        </header>
+        <form id="signup" novalidate autocomplete="off">
+          <fieldset id="schedule" aria-describedby="heat-error">
+            <legend>选择场次</legend>
+            <div class="heats">
+              <label class="heat">
+                <input type="radio" name="time" value="18:40" disabled>
+                <span class="face"><strong>18:40</strong><span class="status">已满</span></span>
+              </label>
+              <label class="heat">
+                <input type="radio" name="time" value="19:20" required>
+                <span class="face"><strong>19:20</strong><span class="status">可报</span></span>
+              </label>
+              <label class="heat">
+                <input type="radio" name="time" value="20:00" required>
+                <span class="face"><strong>20:00</strong><span class="status">可报</span></span>
+              </label>
+            </div>
+            <p class="notice" id="heat-error" role="alert"></p>
+          </fieldset>
+          <div class="team">
+            <label for="team" class="team-label">队名</label>
+            <input type="text" id="team" name="team" required placeholder="输入你的队名" aria-describedby="name-error" enterkeyhint="done">
+            <p class="notice" id="name-error" role="alert"></p>
+          </div>
+          <button class="action" id="submit" type="submit">
+            <span>提交报名</span>
+            <svg viewBox="0 0 52 24" fill="none" aria-hidden="true"><path d="M1 12H48M37 1L49 12 37 23" stroke="currentColor" stroke-width="3.4"/></svg>
+          </button>
+          <p class="disclaimer" aria-live="polite" id="info">报名演示 · 提交不会占用真实名额</p>
+        </form>
+      </div>
+      <div id="done" hidden>
+        <h2 tabindex="-1" id="success-title">模拟报名成功</h2>
+        <dl id="receipt">
+          <dt>队名</dt>
+          <dd id="result-team" dir="auto"></dd>
+          <dt>出发时间</dt>
+          <dd id="result-time"><span>11 月 14 日</span> <time id="final-heat"></time></dd>
+          <dt>地点与赛制</dt>
+          <dd>西岸旧货场 · 4 × 800 米</dd>
+        </dl>
+        <p>本次为报名演示，未实际占用名额。</p>
+        <button type="button" id="again" class="action">重新演示
+          <svg viewBox="0 0 52 24" fill="none" aria-hidden="true"><path d="M3 3H39A9 9 0 0 1 39 21H15M24 12L15 21 24 30" transform="translate(1 -1) scale(1 .8)" stroke="currentColor" stroke-width="3.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const form = byId('signup'), schedule = byId('schedule'), team = byId('team');
+  const button = byId('submit'), submitText = button.querySelector('span');
+  const heatError = byId('heat-error'), nameError = byId('name-error');
+  const heats = Array.from(form.querySelectorAll('input[name="time"]'));
+  const info = byId('info'), disclosure = info.textContent;
+  let busy = false, rejected = '', composing = false;
+
+  function reveal(target) {
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest', inline:'nearest'});
+  }
+  function drawChoices() {
+    for (const heat of heats) {
+      const full = heat.value === '18:40' || heat.value === rejected;
+      heat.disabled = full;
+      heat.closest('label').querySelector('.status').textContent =
+        full ? '已满' : heat.checked ? '已选' : '可报';
+    }
+    const choice = heats.find(heat => heat.checked);
+    submitText.textContent = rejected && choice ? '确认改报 ' + choice.value : '提交报名';
+  }
+  function clearNameError() {
+    team.removeAttribute('aria-invalid');
+    nameError.textContent = '';
+  }
+  schedule.addEventListener('change', () => {
+    heatError.textContent = '';
+    drawChoices();
+  });
+  team.addEventListener('compositionstart', () => { composing = true });
+  team.addEventListener('compositionend', () => { composing = false });
+  team.addEventListener('input', () => {
+    if (team.value.trim()) clearNameError();
+  });
+  form.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 &&
+        (busy || event.repeat)) event.preventDefault();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (busy || composing) return;
+    const chosen = heats.find(heat => heat.checked && !heat.disabled);
+    const name = team.value.trim();
+    const fallback = heats.find(heat => !heat.disabled);
+    if (!chosen && !heatError.textContent) heatError.textContent = '请先选择一个可报场次。';
+    if (!name) {
+      team.setAttribute('aria-invalid','true');
+      nameError.textContent = '请填写队名。';
+    }
+    if (!chosen || !name) {
+      reveal(chosen ? team : fallback);
+      return;
+    }
+    busy = true;
+    schedule.disabled = button.disabled = team.readOnly = true;
+    submitText.textContent = '正在提交…';
+    info.textContent = '正在核对 ' + chosen.value + ' 的名额…';
+    window.setTimeout(() => {
+      schedule.disabled = button.disabled = team.readOnly = busy = false;
+      info.textContent = disclosure;
+      if (!rejected) {
+        rejected = chosen.value;
+        chosen.checked = false;
+        drawChoices();
+        const remaining = heats.find(heat => !heat.disabled);
+        heatError.textContent = rejected + ' 刚刚满员，队名已保留。请改选 ' + remaining.value + ' 后重新提交。';
+        reveal(remaining);
+        schedule.scrollIntoView({block:'nearest'});
+        return;
+      }
+      byId('result-team').textContent = name;
+      byId('final-heat').textContent = chosen.value;
+      byId('registration').hidden = true;
+      byId('done').hidden = false;
+      reveal(byId('success-title'));
+    }, 640);
+  });
+  byId('again').addEventListener('click', () => {
+    form.reset();
+    rejected = '';
+    heatError.textContent = '';
+    clearNameError();
+    drawChoices();
+    byId('result-team').textContent = '';
+    byId('final-heat').textContent = '';
+    byId('done').hidden = true;
+    byId('registration').hidden = false;
+    reveal(heats[1]);
+  });
+  drawChoices();
+})();
+</script>
+</body>
+</html>

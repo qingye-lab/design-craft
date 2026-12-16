@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西浦中转站 - 分拣异常登记</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#e8edf2; color:#243343; font:14px/1.6 Arial,"宋体",sans-serif }
+header { padding:11px 3%; color:white; background:#24466b; border-bottom:4px solid #769abe }
+header strong { font-size:20px; margin-right:24px }
+main { margin:16px auto; width:96%; max-width:1060px; background:#fff; border:1px solid #90a5b8; padding:12px }
+h1,h2 { background:#dfebf5; font-size:15px; margin:0 0 10px; padding:5px 9px; border:1px solid #b8cbdc }
+nav { display:inline-block; margin:5px 8px 9px 0 }
+nav a { color:#174e8f; background:#f0f4f7; border:1px solid #acbdcd; display:inline-block; padding:3px 10px }
+nav [aria-current] { background:#355f8d; color:#fff; text-decoration:none }
+button,input,textarea { font:inherit; border:1px solid #9daab6; padding:3px 7px }
+button { background:linear-gradient(#fff,#dde4eb); cursor:pointer; color:#132c4a }
+#search { display:inline-block; margin-bottom:9px }
+input { width:165px }
+.scroll { overflow:auto }
+table { width:100%; border-collapse:collapse; white-space:nowrap; text-align:center }
+th,td { padding:5px 8px; border:1px solid #bac7d3 }
+th { background:#e9eef3 }
+tr:nth-child(even) { background:#f7f9fc }
+tr.focus { background:#fff1ba }
+a { color:#034d97 }
+p { margin:6px 0 }
+#detail { margin-top:14px }
+#close { float:right; font-weight:normal }
+#note { width:100%; display:block; margin:4px 0 }
+#saved { white-space:pre-wrap; overflow-wrap:anywhere }
+#warning,#error,.open { color:#a13919 }
+#assign { background:#305e8c; color:white; padding:5px 16px }
+footer { margin-top:16px; padding-top:6px; color:#637486; font-size:13px; border-top:1px solid #ccd7e1 }
+</style>
+</head>
+<body>
+<header><strong>西浦中转站</strong>站内作业系统 ｜ 分拣组</header>
+<main>
+<h1>分拣异常登记　2026-11-23 夜班（22:00 至次日 06:00）</h1>
+<p id="warning" role="status"></p>
+<nav id="views" aria-label="交接状态"></nav>
+<form id="search">
+  <label>运单号 <input id="query" type="search" placeholder="可输入尾号" maxlength="20"></label>
+  <button>查询</button> <a id="clear" href="#open">清除查询</a>
+</form>
+<div class="scroll">
+<table>
+<thead><tr><th>异常单</th><th>登记</th><th>运单号</th><th>格口</th><th>异常类型</th><th>状态</th><th>操作</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<p id="count" role="status"></p>
+<section id="detail" hidden>
+  <h2><a id="close" href="#open">收起</a><span id="heading"></span></h2>
+  <p id="info"></p>
+  <p id="remark"></p>
+  <form id="handover">
+    <label for="note">现场说明（必填，最多 80 字）</label>
+    <textarea id="note" rows="2" maxlength="80" aria-describedby="error"></textarea>
+    <p id="error" role="alert"></p>
+    <button id="assign">交接到 2 号复核台</button>
+  </form>
+  <p id="saved"></p>
+</section>
+<footer>分拣一线　｜　2 号复核台接收　｜　交接记录保存在本机</footer>
+</main>
+<script>
+const tickets = [
+  ['N064','00:26','970215048312','B12','面单破损','目的站字样缺失，条码可读。'],
+  ['N063','00:18','970215057301','A03','错分','面单标注南线，包裹进入北线格口。'],
+  ['N062','00:04','970215017301','C07','条码重号','同批另有一件贴相同条码，两件分开留存。'],
+  ['N061','23:52','970215039480','B04','包装开裂','外箱底角开裂，内件未外露。','已补封底角，放在复核台左侧。'],
+  ['N060','23:41','970215006097','A09','尺寸超限','长边超出自动线限长，已下线。'],
+  ['N059','23:27','970215097301','B11','面单破损','条码折叠，无法自动扫描。','已人工核对运单号，原面单随件保留。'],
+  ['N058','23:11','970215024026','C02','重量差异','入站登记 1.2 kg，线上称重 2.1 kg。']
+].map(([id,time,bill,lane,type,reason,note]) => ({id,time,bill,lane,type,reason,note}));
+const key = 'xipu:2026-11-23:night:';
+const byId = id => document.getElementById(id);
+const labels = {open:'待交接',done:'已交接',all:'全部'};
+for (const ticket of tickets) {
+  if (ticket.note) continue;
+  try {
+    ticket.note = localStorage.getItem(key + ticket.id)?.trim();
+  } catch {
+    byId('warning').textContent = '本机存储不可用，无法读取或保存交接说明。';
+  }
+}
+function route(view, q, id) {
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (id) params.set('case', id);
+  return '#' + view + (params.toString() ? '?' + params : '');
+}
+let current;
+function render() {
+  const [tab, search] = location.hash.slice(1).split('?');
+  const params = new URLSearchParams(search);
+  const ticket = tickets.find(t => t.id === params.get('case'));
+  let view = Object.keys(labels).includes(tab) ? tab : 'open';
+  let q = (params.get('q') || '').trim();
+  if (ticket) {
+    if (view !== 'all') view = ticket.note ? 'done' : 'open';
+    if (!ticket.bill.includes(q)) q = '';
+  }
+  current = {view,q,ticket};
+  byId('query').value = q;
+  byId('clear').href = route(view, '');
+  byId('views').replaceChildren();
+  for (const [name,label] of Object.entries(labels)) {
+    const link = document.createElement('a');
+    link.href = route(name, q);
+    link.textContent = label;
+    if (view === name) link.setAttribute('aria-current','page');
+    byId('views').append(link);
+  }
+  const matches = tickets.filter(t => t.bill.includes(q) &&
+    (view === 'all' || (t.note ? 'done' : 'open') === view));
+  byId('rows').replaceChildren();
+  for (const t of matches) {
+    const row = byId('rows').insertRow();
+    if (ticket === t) row.className = 'focus';
+    for (const value of [t.id,t.time,t.bill,t.lane,t.type]) row.insertCell().textContent = value;
+    const status = row.insertCell();
+    status.textContent = t.note ? labels.done : labels.open;
+    if (!t.note) status.className = 'open';
+    const link = document.createElement('a');
+    link.href = route(view, q, t.id);
+    link.textContent = t.note ? '查阅' : '处理';
+    row.insertCell().append(link);
+  }
+  byId('count').textContent = matches.length ? '共 ' + matches.length + ' 票' : '没有匹配的运单，请换个尾号或交接状态。';
+  byId('detail').hidden = !ticket;
+  if (!ticket) return;
+  byId('close').href = route(view,q);
+  byId('heading').textContent = ticket.id + '　' + ticket.type;
+  byId('info').textContent = '运单 ' + ticket.bill + '　格口 ' + ticket.lane + '　登记时间 ' + ticket.time;
+  byId('remark').textContent = '现场记录　' + ticket.reason;
+  byId('handover').hidden = Boolean(ticket.note);
+  byId('note').value = '';
+  byId('error').textContent = '';
+  byId('saved').textContent = ticket.note ? '已交接至 2 号复核台　' + ticket.note : '';
+}
+byId('search').onsubmit = event => {
+  event.preventDefault();
+  const target = route(current.view, byId('query').value.trim());
+  if (location.hash === target) render();
+  else location.hash = target;
+};
+byId('handover').onsubmit = event => {
+  event.preventDefault();
+  const {ticket,q} = current;
+  if (!ticket || ticket.note) return;
+  const note = byId('note').value.trim();
+  if (!note) {
+    byId('error').textContent = '请填写现场说明后再交接。';
+    byId('note').focus();
+    return;
+  }
+  try {
+    localStorage.setItem(key + ticket.id, note);
+  } catch {
+    byId('error').textContent = '保存失败，尚未交接。请检查本机存储后重试。';
+    return;
+  }
+  ticket.note = note;
+  location.hash = route('done',q,ticket.id);
+};
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

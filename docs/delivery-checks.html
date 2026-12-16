@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>潮汐线 · 交片检查 — 场记</title>
+<style>
+:root {
+  color-scheme: dark;
+  --base:#141517; --panel:#1b1c1f; --raised:#1f2023; --rule:#323338; --hair:#292a2e;
+  --ink:#f4f4f5; --muted:#b0b0b7; --dim:#9a9ba3; --cool:#aecaff; --spot:#ffb06e;
+  --focus:#d9e8ff; --current:#252f3c;
+  --box:3.125rem; --size:7.4rem; --rate:5.5rem; --channels:5.25rem; --status:6.5rem;
+  --side:clamp(21rem,31.4vw,29.5rem);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{container:studio / size;height:100vh;height:100dvh;font: .875rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--base);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;background:none;border:0;padding:0;line-height:1.4}
+button:disabled,button[aria-disabled=true]{cursor:default}
+button:not(:disabled):not([aria-disabled=true]):active{opacity:.76}
+:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+svg{display:block}
+.icon{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0;font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+header,.brand,.location,.demo,.filterbar,.filters,.actions,.scope,.detail-head,.pager,.state,.titlebar,.masterline,.fix-line,.note-label{display:flex;align-items:center}
+header{padding:0 1.45rem;min-height:3.55rem;gap:1.2rem;border-bottom:1px solid var(--rule);background:#121315}
+.brand{gap:.56rem;font-size:1.12rem;font-weight:650;letter-spacing:.04em}
+.brand svg{width:1.58rem;height:1.58rem}
+.location{gap:.8rem;line-height:1.3;border-left:1px solid #46494e;padding-left:1.2rem}
+h1{font-size:.9rem;font-weight:560}
+.location .icon{color:var(--dim);width:.88rem}
+.project{color:#bec3ca}
+.demo{margin-left:auto;gap:.45rem;font-size:.79rem;color:var(--muted)}
+.demo .icon{width:1rem}
+main{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) var(--side)}
+.work{display:flex;flex-direction:column;min-height:0;min-width:0}
+.filterbar,.detail-head{min-height:3.36rem;border-bottom:1px solid var(--rule);padding:0 1.375rem;justify-content:space-between;flex:none}
+.filters{align-self:stretch;align-items:stretch;gap:1.625rem}
+.filters button{min-height:2.75rem;position:relative;color:var(--muted);font-weight:500}
+.filters button span{font-size:.8rem;opacity:.86;font-weight:450}
+.filters button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.filters button:focus-visible{outline-offset:1px}
+.filters button[aria-pressed=true]::after{content:"";background:currentColor;height:2px;position:absolute;inset:auto 0 0}
+.filters button:hover,.quiet:hover,.pager button:enabled:hover{color:white}
+.quiet{color:var(--muted);font-size:.81rem;min-height:2rem}
+.quiet .icon{width:1rem}
+.queue{flex:1;min-height:0;overflow:auto;scrollbar-color:#50565e transparent;scrollbar-width:thin;scroll-padding-top:5.4rem}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+th,td{padding:0;text-align:left;vertical-align:middle}
+thead{position:sticky;z-index:2;top:0;background:var(--panel)}
+thead th{height:2.35rem;color:var(--muted);font-size:.79rem;font-weight:500;border-bottom:1px solid var(--hair)}
+thead th:first-child{width:var(--box)}
+thead th:nth-child(3){width:var(--size)}
+thead th:nth-child(4){width:var(--rate)}
+thead th:nth-child(5){width:var(--channels)}
+thead th:last-child{width:var(--status)}
+thead th:nth-child(n+3):not(:last-child),.metric,.master td:nth-child(n+3):not(:last-child){text-align:center}
+thead th:last-child,.row td:last-child{padding-left:1rem}
+.master{background:var(--raised);color:#e2e3e5}
+.master>*{font-size:.83rem;height:2.56rem;border-bottom:1px solid #3a3c3e}
+.master th{font-weight:600}
+.master td:first-child .icon{margin:auto;color:#b9bfc9}
+.num{font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
+.row{cursor:pointer}
+.row>*{height:clamp(3.85rem,8.15vh,4.85rem);border-bottom:1px solid var(--hair)}
+.row:hover{background:#1b1c1e}
+.row.current{background:var(--current)}
+.row.current td:first-child{box-shadow:inset 2px 0 var(--cool)}
+.tick{display:flex;align-items:center;justify-content:center;min-height:2.5rem;cursor:pointer;height:100%}
+input[type=checkbox]{cursor:pointer;margin:0;width:1rem;height:1rem;accent-color:var(--cool);outline-offset:3px}
+@media(forced-colors:none){
+  input[type=checkbox]{appearance:none;border:1px solid #767980;border-radius:.27rem;background:transparent;display:grid;place-items:center}
+  input[type=checkbox]:is(:checked,:indeterminate){border-color:var(--cool);background:var(--cool)}
+  input[type=checkbox]:checked::before{content:"";width:.48rem;height:.24rem;border:solid #131e32;border-width:0 0 1.8px 1.8px;transform:translateY(-12%) rotate(-45deg)}
+  input[type=checkbox]:indeterminate::before{content:"";width:.5rem;height:2px;background:#131e32}
+  input[type=checkbox]:disabled{opacity:.66}
+}
+input:disabled,.tick:has(:disabled){cursor:default}
+.file{width:100%;height:100%;justify-content:flex-start;text-align:left;gap:.85rem;padding:.55rem .65rem .55rem 0}
+.thumb{flex:none;width:clamp(4.25rem,5.9vw,5.25rem)}
+.shot{aspect-ratio:16/9;overflow:hidden;border-radius:.28rem;background:var(--rule) url("media/frames.webp") no-repeat;background-size:305% 305%;position:relative}
+.shot::after{content:"";position:absolute;inset:0;border:1px solid #ffffff1e;border-radius:inherit;pointer-events:none}
+.filename{display:block;min-width:0;flex:auto}
+.name{display:block;font-size:.91rem;font-weight:550}
+.path{display:flex;align-items:baseline;font-size:.775rem;color:var(--dim);margin-top:.17rem;white-space:nowrap}
+.prefix{text-overflow:ellipsis;overflow:hidden;min-width:0}
+.suffix{flex:none}
+.metric{font-size:.852rem;color:#bfc0c6}
+.metric.bad{color:var(--spot);font-weight:650}
+.bad .datum{display:inline-block;padding:.12rem .37rem;background:#fa9b4114;line-height:1.5;border-radius:.26rem}
+.state{gap:.37rem;font-size:.815rem;white-space:nowrap}
+.state .icon{width:1rem;height:1rem;stroke-width:1.8}
+.pass{color:#9b9ea6}
+.pass .icon{color:#8caf9a}
+.broken{color:var(--spot)}
+.ready,.busy{color:var(--cool)}
+.busy .icon{animation:turn 1.25s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.actions{border-top:1px solid var(--rule);background:var(--panel);padding:.85rem 1.35rem;gap:1rem;justify-content:space-between;flex:none}
+.scope{flex-wrap:wrap;column-gap:.8rem;color:#c3c9cf;font-size:.835rem;min-width:0}
+#last{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+#last:empty{display:none}
+#last:not(:empty){padding-right:.45rem}
+#clear{color:var(--muted);min-height:44px}
+#clear:hover{color:var(--ink)}
+#start{padding:.35rem 0;gap:.55rem;color:var(--cool);font-weight:500;white-space:nowrap;flex:none;min-height:44px}
+#start .icon{width:1.83rem;height:1.83rem;padding:.36rem;border-radius:50%;background:#aecaff1c}
+#start:not([aria-disabled=true]):hover .icon{color:var(--base);background:var(--cool)}
+#start[aria-disabled=true]{color:#9a9ba3}
+#start[aria-disabled=true] .icon{background:var(--rule)}
+#blank,#emptyDetail{text-align:center;padding:3.5rem 1rem;color:var(--muted)}
+#blank button{color:var(--cool);margin-top:.5rem;min-height:2.5rem}
+#dock{background:var(--panel);border-left:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+.detail-head h2{font-size:.92rem;font-weight:600}
+.pager{gap:.1rem}
+#position{font-size:.79rem;letter-spacing:.06em;color:var(--muted);margin-right:.5rem}
+.pager button{width:2rem;height:2rem;border-radius:.3rem;color:#c0c5ca}
+.pager button:enabled:hover{background:var(--rule)}
+.pager button:disabled{color:#676d75}
+#details{padding:1.325rem;min-width:0}
+#outside{display:flex;gap:.25rem .75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding-bottom:.55rem;margin-bottom:.8rem;border-bottom:1px solid var(--rule);font-size:.81rem}
+#return{color:var(--cool);min-height:2.5rem}
+#dock #details{overflow:auto;scrollbar-width:thin;scrollbar-color:#50565e transparent;flex:1}
+#frame{width:100%;border-radius:.35rem}
+.titlebar{justify-content:space-between;margin:1.125rem 0 .35rem;gap:.6rem}
+h3{font-size:1.13rem;font-weight:600}
+#full{overflow-wrap:anywhere;font-size:.82rem;line-height:1.6;color:var(--muted);user-select:all}
+.diff{margin:1rem 0 .7rem}
+.diff th{font-size:.8rem;color:var(--muted);font-weight:450}
+.diff th:first-child{width:24%;text-align:left}
+.diff td,.diff th{height:2.58rem;border-bottom:1px solid var(--rule);text-align:center}
+.diff tr:first-child th{height:2rem;font-size:.76rem}
+.diff td{font-size:.835rem;color:#d9dfe6}
+.diff .wrong td:nth-child(2){font-weight:600;color:var(--spot);position:relative}
+.diff .wrong th{color:var(--spot)}
+.diff .wrong td:nth-child(2)::after{content:"→";position:absolute;inset-inline-end:0;transform:translateX(50%)}
+.diff .wrong td{font-size:1.04rem;font-weight:560;height:3.4rem}
+.diff .wrong td:nth-child(2)::after{color:var(--muted);font-weight:400}
+#history{font-size:.8rem;color:#bdc4cb;line-height:1.6;margin-top:.5rem}
+.fix-line{gap:.6rem;justify-content:space-between;min-height:2.8rem;font-size:.84rem;color:#d9dce1}
+.fix-line[aria-disabled=true]{color:var(--muted)}
+#fix{width:100%;text-align:left}
+.knob{width:2.05rem;height:1.22rem;padding:.18rem;border-radius:1rem;background:#727982;display:flex;flex:none}
+.knob::before{content:"";width:.86rem;height:.86rem;background:#10151c;border-radius:50%;transition:transform 125ms ease}
+#fix[aria-checked=true] .knob{background:var(--cool)}
+#fix[aria-checked=true] .knob::before{transform:translateX(.83rem)}
+.note-label{margin:1rem 0 .48rem;font-size:.83rem;justify-content:space-between;color:#dce0e4}
+#noteState{font-size:.74rem;color:var(--dim)}
+#note{border:1px solid #383a3e;color:var(--ink);border-radius:.35rem;width:100%;padding:.7rem .8rem;display:block;resize:vertical;min-height:4.5rem;background:#121315;font-size:.84rem;line-height:1.55}
+#note::placeholder{color:var(--dim)}
+#note:focus-visible{outline:1px solid var(--cool);outline-offset:0}
+.mobile-diff,.masterline,.fold{display:none}
+@container studio (min-width:95rem){main{--rate:7.7rem;--size:9.4rem;--channels:7.2rem;--status:8.2rem;--box:3.8rem}}
+@container studio (max-width:74rem){main{--box:2.85rem;--size:6.5rem;--rate:4.5rem;--channels:4.4rem;--status:5.85rem}
+  .file{gap:.6rem}.thumb{width:3.3rem}.file .path{font-size:.72rem}.filters{gap:1.2rem}
+  thead th:last-child,.row td:last-child{padding-left:.6rem}
+  .diff td{font-size:.8rem}.diff .wrong td{font-size:.88rem}#details,.detail-head{padding-inline:1rem}
+}
+@container studio (max-width:61rem){
+  main{grid-template-columns:minmax(0,1fr)}
+  #dock{display:none}
+  .fold{display:block;margin-left:auto;flex:none;color:var(--muted);width:.9rem}
+  .current .fold{transform:rotate(180deg);color:var(--cool)}
+  .extra>td{border-bottom:1px solid #48615d}
+  .extra #details{display:grid;background:#1b2027;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.2rem 1.5rem;padding:1.1rem 1.4rem}
+  .identity{grid-column:1;grid-row:1}
+  #frame{display:none}
+  .titlebar{margin:0 0 .35rem}
+  .compare{grid-column:2;grid-row:1/3}
+  .diff{margin:0 0 .6rem}
+  .diff th,.diff td{height:2.25rem}
+  .fix-line{min-height:2.75rem}
+  .notes{grid-column:1}
+  .note-label{margin-top:.75rem}
+  #note{font-size:1rem}
+  .file{gap:.9rem}
+  .thumb{width:4rem}
+  .actions{padding-bottom:calc(.85rem + env(safe-area-inset-bottom))}
+}
+@container studio (max-width:43rem){
+  header{padding:0 .9rem;min-height:3.2rem;gap:.8rem}
+  .brand{font-size:1.05rem;gap:.4rem}.brand svg{width:1.4rem;height:1.4rem}
+  .location{gap:.4rem;padding-left:.8rem;font-size:.8rem}.project{white-space:nowrap}
+  h1{font-size:.87rem}
+  .demo{font-size:.735rem}.demo .icon{display:none}
+  .filterbar{padding:0 1rem;min-height:3rem}
+  .filters{width:100%;justify-content:space-between;gap:.5rem}
+  .filters button{font-size:.835rem;gap:.3rem}
+  .filters button span{font-size:.76rem}
+  .masterline{display:flex;gap:.64rem;flex-wrap:wrap;padding:.55rem 1rem;font-size:.78rem;justify-content:space-between;background:var(--raised);border-bottom:1px solid var(--rule);color:#d2d7dd}
+  .masterline strong{font-weight:550;color:#b9c1c8}
+  .queue{scroll-padding-top:2.75rem}
+  .queue table:not(.diff),.queue thead,.queue tbody:not(.diff tbody),.queue .extra,.queue .extra>td{display:block;width:100%}
+  .queue .headings,.queue .row{display:grid;grid-template-columns:2.8rem minmax(0,1fr) 6.05rem;align-items:stretch}
+  .queue .headings th,.queue .row>td{width:auto;height:auto;display:flex;align-items:center;min-width:0;padding:0}
+  .queue .headings th:first-child,.queue .row>td:first-child{justify-content:center}
+  .headings .tick,.row .tick{width:100%;min-height:2.65rem}
+  .queue .master,.queue .row>.metric,.queue .headings th:nth-child(n+3):not(:last-child),.file .path{display:none}
+  .queue .headings th:last-child,.queue .row>td:last-child{padding-left:.35rem}
+  .queue .row>td{min-height:4.6rem}
+  .mobile-diff{display:block;overflow-wrap:anywhere;font-size:.76rem;margin-top:.17rem;color:#a9b0ba;line-height:1.5}
+  .mobile-diff.issue{color:var(--spot)}
+  .file{padding:.67rem .25rem .67rem 0;gap:.65rem}
+  .file .thumb{width:3.8rem}
+  .name{font-size:.88rem}
+  .state{font-size:.8rem;gap:.32rem}
+  .state .icon{width:.94rem;height:.94rem}
+  .extra #details{display:block;padding:1rem}
+  .extra .diff{margin-top:.6rem}
+  .extra h3{font-size:1rem}
+  .extra .titlebar{display:none}
+  #note{min-height:3.5rem}
+  .note-label{margin-top:.45rem}
+  .actions{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:.72rem 1rem calc(.72rem + env(safe-area-inset-bottom));gap:.15rem .6rem}
+  #last:not(:empty){grid-row:1;grid-column:1/-1;font-size:.76rem;margin-bottom:.34rem}
+  .scope{font-size:.8rem;gap:.15rem .55rem}
+  #start{font-size:.86rem}
+}
+@container studio (max-width:25.5rem){
+  .file .thumb{width:3.54rem}.file{gap:.55rem}
+  .fold{display:none}
+  .filterbar,.actions,.masterline{padding-inline:.8rem}
+  .row .mobile-diff{font-size:.745rem}
+  .queue .headings,.queue .row{grid-template-columns:2.75rem minmax(0,1fr) 5.65rem}
+  .masterline{gap:.3rem;font-size:.75rem}
+}
+@container studio (max-width:22rem){
+  .location .project,.location .icon{display:none}
+  .filters button{font-size:.785rem;gap:.2rem}
+  .queue .headings,.queue .row{grid-template-columns:2.75rem minmax(0,1fr) 5.65rem}
+  .file .thumb{display:none}
+  .extra .diff td{font-size:.755rem}
+}
+/* Leave room for the file and the difference even when text exceeds the row budget. */
+@container studio (max-width:19rem){
+  header{flex-wrap:wrap;gap:.4rem .7rem;padding:.65rem}
+  .brand,.location,.demo{flex-shrink:0}
+  .location{padding-left:.6rem}
+  .demo{margin-left:0}
+  .filterbar{padding-inline:.55rem}
+  .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .6rem}
+  .filters button{min-height:2.3rem;gap:.45rem}
+  .masterline{justify-content:flex-start;gap:.15rem .6rem;padding:.5rem .7rem}
+  .masterline strong{flex-basis:100%}
+  .queue .headings,.queue .row{grid-template-columns:2rem minmax(0,1fr)}
+  .queue .headings th:last-child{display:none}
+  .queue .row>td:first-child{grid-row:1/3;align-items:flex-start}
+  .queue .row>td:nth-child(2){border:0}
+  .queue .row>td,.queue .headings th{min-height:0}
+  .queue .row>td:last-child{grid-column:2;padding:0 0 .55rem}
+  .file{padding:.55rem .45rem .2rem 0}
+  .extra #details{padding:.65rem .5rem}
+  .diff tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+  .diff tr:first-child th:first-child{display:none}
+  .diff tr:not(:first-child) th{grid-column:1/-1;width:auto;height:auto;padding-top:.35rem}
+  .extra .diff th,.extra .diff td{display:grid;align-items:center;height:1.8rem;border:0}
+  .diff .wrong td:nth-child(2)::after{content:none}
+  .note-label{flex-wrap:wrap;gap:.2rem .5rem}
+  .actions{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;padding-inline:.5rem}
+  .scope{justify-content:space-between}
+  #start{min-width:0;padding-inline:.25rem;white-space:normal}
+}
+@container studio (max-height:33rem) or (max-width:19rem){
+  .app{height:auto;min-height:100dvh;grid-template-rows:auto 1fr}
+  .queue{overflow:visible}
+  thead{position:static}
+  .actions{margin-top:auto}
+}
+@media(prefers-reduced-motion:reduce){.busy .icon{animation:none}.knob::before{transition:none}}
+@media(forced-colors:active){.row.current{outline:2px solid Highlight;outline-offset:-2px}.filters button[aria-pressed=true]{text-decoration:underline}.knob{border:1px solid ButtonText}.knob::before{background:ButtonText}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="i-disk" viewBox="0 0 24 24"><path d="M2 13 5.5 5h13l3.5 8M2 13h20v6H2zM6 16h.1M10 16h.1"/></symbol>
+<symbol id="i-master" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5v4m5-4v4m5-4v4"/></symbol>
+<symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20.5 10a8.7 8.7 0 0 0-15.1-4L3 9m0-6v6h6m-5.5 5a8.7 8.7 0 0 0 15.1 4l2.4-3m0 6v-6h-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5.3 5.4L20 6.7"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2a2 2 0 0 1 3.4 0l8 14a1.8 1.8 0 0 1-1.6 2.6H3.9a1.8 1.8 0 0 1-1.6-2.6zM12 9v4.7M12 17h.01"/></symbol>
+</defs></svg>
+<div class="app">
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+    <path d="M1 9 9 7.2 6 14l-4 .9zm11.5-2.6L20.5 4l-3.6 7.2-8 2.1zM24 3.2l4.4-1.1 1.5 5.8-9.6 2.5z"/>
+    <path fill-rule="evenodd" d="M2 17h28v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3zm4 4v5h20v-5z"/>
+  </svg>场记</div>
+  <div class="location"><h1>交片检查</h1><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="project">潮汐线</span></div>
+  <span class="demo"><svg class="icon" aria-hidden="true"><use href="#i-disk"/></svg>本地示例</span>
+</header>
+<main>
+  <section class="work" aria-label="交付文件">
+    <div class="filterbar">
+      <div class="filters" role="group" aria-label="筛选交付文件">
+        <button data-filter="all" aria-pressed="true">全部<span>8</span></button>
+        <button data-filter="issue" aria-pressed="false">异常<span>3</span></button>
+        <button data-filter="ready" aria-pressed="false">待重检<span>2</span></button>
+        <button data-filter="pass" aria-pressed="false">通过<span>5</span></button>
+      </div>
+    </div>
+    <div class="masterline"><strong>母版要求</strong><span class="num">3840×2160</span><span class="num">25 fps</span><span>双声道</span></div>
+    <div class="queue" id="queue">
+      <table aria-label="交付文件与母版规格对照">
+        <thead>
+          <tr class="headings">
+            <th scope="col"><label class="tick"><input id="all" type="checkbox" aria-label="全选当前筛选结果"></label></th>
+            <th scope="col">交付文件</th><th scope="col">分辨率</th><th scope="col">帧率</th><th scope="col">声道</th><th scope="col">检查状态</th>
+          </tr>
+          <tr class="master"><td><svg class="icon" aria-hidden="true"><use href="#i-master"/></svg></td><th scope="row">母版要求</th><td class="num">3840×2160</td><td class="num">25 fps</td><td>双声道</td><td></td></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="blank" hidden><p id="blankText"></p><button id="showAll">查看全部文件</button></div>
+    </div>
+    <footer class="actions">
+      <div class="scope"><span id="selection"></span><button class="quiet" id="clear" hidden>清空选择</button></div>
+      <p id="last" role="status" aria-atomic="true"></p>
+      <button id="start" aria-disabled="true" aria-describedby="selection"><svg class="icon" aria-hidden="true"><use href="#i-cycle"/></svg><span>重检所选</span></button>
+    </footer>
+  </section>
+  <aside id="dock" aria-label="文件详情">
+    <div class="detail-head"><h2>文件详情</h2>
+      <div class="pager"><span id="position"></span><button aria-label="上一个文件" id="prev"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button><button aria-label="下一个文件" id="next"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+    </div>
+    <p id="emptyDetail" hidden>当前筛选下没有文件</p>
+    <div id="details">
+      <div class="identity">
+        <div id="outside" hidden>
+          <p id="outsideReason" role="status"></p>
+          <button id="return">返回筛选结果</button>
+        </div>
+        <div id="frame" class="shot" aria-hidden="true"></div>
+        <div class="titlebar"><h3 id="title"></h3><span id="detailState"></span></div>
+        <p id="full"></p>
+      </div>
+      <section class="compare" aria-label="文件差异">
+        <table class="diff" aria-label="实测与母版要求"><tbody>
+          <tr><th scope="col">检查项</th><th scope="col" id="measured">文件实测</th><th scope="col">母版要求</th></tr>
+          <tr><th scope="row">分辨率</th><td class="num"></td><td class="num">3840×2160</td></tr>
+          <tr><th scope="row">帧率</th><td class="num"></td><td class="num">25 fps</td></tr>
+          <tr><th scope="row">声道</th><td></td><td>双声道</td></tr>
+        </tbody></table>
+        <p id="history"></p>
+        <button class="fix-line" id="fix" role="switch" aria-checked="false"><span>已修复，待重检</span><span class="knob" aria-hidden="true"></span></button>
+      </section>
+      <div class="notes">
+        <label class="note-label" for="note">工作备注<span id="noteState">仅在本页保留</span></label>
+        <textarea rows="2" id="note" placeholder="记录此文件的修改…" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </aside>
+</main>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const icon = name => '<svg aria-hidden="true" class="icon"><use href="#i-' + name + '"/></svg>';
+const master = ["3840×2160","25 fps","双声道"];
+const labels = ["分辨率","帧率","声道"];
+const common = "潮汐线_夏季特别展映_导演剪辑版_终混交付_2026_";
+const files = [
+  ["a","结尾 A",common,"END_A_v04.mov",1,"24 fps"],
+  ["b","结尾 B",common,"END_B_v04.mov",2,"单声道"],
+  ["trailer","预告片","潮汐线_院线预告_","TRAILER_v02.mov",0,"1920×1080"],
+  ["main","正片","潮汐线_导演剪辑版_","FEATURE.mov"],
+  ["opening","片头","潮汐线_片头_","OPENING.mov"],
+  ["intro","映前短片","潮汐线_映前短片_","INTRO.mov"],
+  ["credits","片尾字幕","潮汐线_片尾字幕_","CREDITS.mov"],
+  ["bonus","幕后花絮","潮汐线_幕后花絮_","BTS.mov"]
+].map(([id,name,prefix,suffix,key,actual],index)=>{
+  const values = [...master];
+  if(key !== undefined) values[key] = actual;
+  return {id,name,prefix,suffix,index,values,ready:index < 2,checks:0,history:"",note:""};
+});
+const difference = f => f.values.findIndex((x,i)=>x !== master[i]);
+const matches = {
+  all:()=>true, issue:f=>difference(f)!==-1,
+  ready:f=>f.ready && difference(f)!==-1, pass:f=>difference(f)===-1
+};
+const tabs = [...document.querySelectorAll("[data-filter]")];
+// CSS owns the breakpoint. A change of text size can move the inspector without a window resize.
+const inlineMode = () => getComputedStyle($("dock")).display === "none";
+let narrow = inlineMode();
+const selected = new Set();
+let active=files[0], filter="all", expanded=!narrow, pending=null;
+const running = f => pending?.has(f) ?? false;
+const visible = () => files.filter(matches[filter]);
+
+// The thumbnails and inspector share one contact sheet. Inset each frame to hide seams.
+function setStill(target, index) {
+  const axis = ["0.4%", "50%", "99.6%"];
+  target.style.backgroundPosition = axis[index % 3] + " " + axis[Math.floor(index / 3)];
+}
+function state(f){
+  const [tone,symbol,label] = running(f)?["busy","cycle","重检中"]:
+    matches.pass(f)?["pass","check","通过"]:
+    f.ready?["ready","cycle","待重检"]:["broken","alert",f.checks?"仍异常":"待修复"];
+  return `<span class="state ${tone}">${icon(symbol)}${label}</span>`;
+}
+function makeRow(f){
+  const row = document.createElement("tr");
+  row.className="row";
+  row.innerHTML=`<td><label class="tick"><input type="checkbox" aria-label="选择${f.name}"></label></td>
+  <td><button class="file" aria-controls="details"><span aria-hidden="true" class="shot thumb"></span>
+    <span class="filename"><span class="name">${f.name}</span><span class="path"><span class="prefix">${f.prefix}</span><span class="suffix">${f.suffix}</span></span><span class="mobile-diff"></span></span>
+    <svg class="icon fold" aria-hidden="true"><use href="#i-down"/></svg></button></td>
+  <td class="metric num"></td><td class="metric num"></td><td class="metric"></td><td></td>`;
+  setStill(row.querySelector(".thumb"), f.index);
+  const extra=document.createElement("tr");
+  extra.className="extra";extra.hidden=true;extra.innerHTML='<td colspan="6"></td>';
+  $("rows").append(row,extra);
+  f.row=row;f.extra=extra;f.check=row.querySelector("input");f.button=row.querySelector("button");
+  f.check.onchange=()=>{
+    if(running(f))return;
+    if(f.check.checked)selected.add(f);else selected.delete(f);
+    updateSelection();
+  };
+  row.onclick=e=>{
+    if(e.target.closest("td")===row.cells[0])return;
+    showFile(f);
+  };
+}
+function updateRow(f){
+  const i=difference(f);
+  const row=f.row;
+  row.hidden=!matches[filter](f);
+  row.classList.toggle("current",f===active && expanded);
+  const summary=i===-1?"符合母版":`${labels[i]}实测 ${f.values[i]}，母版 ${master[i]}`;
+  f.button.setAttribute("aria-label",`查看${f.name}差异，${summary}，${f.prefix}${f.suffix}`);
+  if(narrow)f.button.setAttribute("aria-expanded",String(f===active && expanded));
+  else f.button.removeAttribute("aria-expanded");
+  if(f===active && expanded)f.button.setAttribute("aria-current","true");else f.button.removeAttribute("aria-current");
+  f.check.disabled=running(f);
+  for(let k=0;k<3;k++){
+    const cell=row.cells[k+2];
+    cell.classList.toggle("bad",k===i);
+    cell.innerHTML=`<span class="datum">${f.values[k]}</span>`;
+    if(k===i)cell.setAttribute("aria-label",`${labels[k]}异常，实测 ${f.values[k]}，母版 ${master[k]}`);
+    else cell.removeAttribute("aria-label");
+  }
+  row.cells[5].innerHTML=state(f);
+  const sub=row.querySelector(".mobile-diff");
+  sub.classList.toggle("issue",i!==-1);
+  sub.textContent=i===-1?f.suffix:f.values[i]+" → "+master[i];
+}
+function updateSelection(){
+  const shown=visible(), selectable=shown.filter(f=>!running(f));
+  const all=$("all"), n=selectable.filter(f=>selected.has(f)).length;
+  files.forEach(f=>f.check.checked=selected.has(f));
+  all.checked=n!==0 && n===selectable.length;
+  all.indeterminate=n>0 && n<selectable.length;
+  all.disabled=!selectable.length;
+  all.setAttribute("aria-label",`全选当前筛选结果中可选的 ${selectable.length} 个文件`);
+  const hidden=[...selected].filter(f=>!shown.includes(f)).length;
+  $("selection").textContent=selected.size?`已选 ${selected.size} 项${hidden?'（含隐藏 '+hidden+' 项）':''}`:"勾选文件以重检";
+  $("clear").hidden=![...selected].some(f=>!running(f));
+  $("clear").textContent=pending?"清空待选":"清空选择";
+  $("start").setAttribute("aria-disabled",String(!selected.size || !!pending));
+  $("start").querySelector("span").textContent=pending?`重检中 · ${pending.size}`:selected.size?`重检所选 (${selected.size})`:"重检所选";
+}
+function renderDetail(){
+  const f=active, shown=visible(), index=shown.indexOf(f);
+  const detail=$("details");
+  const inline=narrow&&expanded;
+  for(const candidate of files)candidate.extra.hidden=!(inline&&candidate===f);
+  const host=inline?f.extra.cells[0]:$("dock");
+  if(detail.parentElement!==host)host.append(detail);
+  detail.hidden=!expanded;
+  $("emptyDetail").hidden=!!shown.length || expanded;
+  $("position").textContent=!shown.length&&!expanded?"00 / 00":index===-1?"筛选外":String(index+1).padStart(2,"0")+" / "+String(shown.length).padStart(2,"0");
+  $("prev").disabled=index<=0;
+  $("next").disabled=index===-1?!shown.length:index>=shown.length-1;
+  if(!expanded)return;
+  $("outside").hidden=index!==-1;
+  $("outsideReason").textContent=index===-1?f.name+" 已移出当前筛选，备注仍可编辑。":"";
+  if(detail.dataset.file!==f.id){
+    detail.dataset.file=f.id;
+    setStill($("frame"), f.index);
+    $("title").textContent=f.name;
+    $("full").replaceChildren(f.prefix, document.createElement("wbr"), f.suffix);
+    $("note").value=f.note;
+    $("note").setAttribute("aria-label",f.name+"工作备注");
+    detail.scrollTop=0;
+  }
+  $("detailState").innerHTML=state(f);
+  $("measured").textContent=running(f)?"上次实测":"文件实测";
+  document.querySelectorAll(".diff tr:not(:first-child)").forEach((row,i)=>{
+    row.cells[1].textContent=f.values[i];
+    row.classList.toggle("wrong",f.values[i]!==master[i]);
+  });
+  $("history").textContent=f.history;
+  $("history").hidden=!f.history;
+  $("fix").hidden=matches.pass(f);
+  $("fix").setAttribute("aria-checked",String(f.ready));
+  $("fix").setAttribute("aria-label",f.name+"已修复，待重检");
+  $("fix").setAttribute("aria-disabled",String(running(f)));
+}
+function paint(){
+  for(const tab of tabs){
+    const key=tab.dataset.filter;
+    tab.setAttribute("aria-pressed",String(filter===key));
+    tab.querySelector("span").textContent=files.filter(matches[key]).length;
+  }
+  files.forEach(updateRow);
+  const shown=visible();
+  $("blank").hidden=!!shown.length;
+  $("blankText").textContent=filter==="ready"?"没有标记为待重检的文件":filter==="pass"?"暂无通过的文件":"所有文件均已通过";
+  renderDetail();
+  updateSelection();
+}
+function showFile(f){
+  const previousTop=f.row.getBoundingClientRect().top;
+  expanded=!narrow||!expanded||active!==f;
+  active=f;
+  paint();
+  if(narrow){
+    const queue=$("queue");
+    const offset=f.row.getBoundingClientRect().top-previousTop;
+    if(queue.scrollHeight>queue.clientHeight)queue.scrollTop+=offset;
+    if(expanded){
+      const head=queue.querySelector("thead").getBoundingClientRect().bottom;
+      const room=queue.getBoundingClientRect().bottom-f.extra.getBoundingClientRect().bottom;
+      if(room<0 || f.row.getBoundingClientRect().top<head)
+        f.row.scrollIntoView({block:"start"});
+    }
+  }else f.row.scrollIntoView({block:"nearest"});
+}
+function setFilter(key){
+  if(filter===key && matches[filter](active))return;
+  filter=key;
+  if(!matches[filter](active)){
+    active=visible()[0]||active;
+    expanded=!narrow && visible().length>0;
+  }else if(!narrow)expanded=true;
+  paint();
+  $("queue").scrollTop=0;
+}
+// A batch owns exactly its starting set. It never follows the open file or a later selection.
+function resolveFile(f){
+  const k=difference(f), previous=f.values[k];
+  f.checks++;
+  if(f.id==="a" || (f.id==="b" && f.checks>=2)) f.values=[...master];
+  const next=difference(f);
+  f.ready=false;
+  if(next===-1){
+    selected.delete(f);
+    f.history=k===-1?"重检通过，三项均符合母版。":`重检通过，${labels[k]}已从 ${previous} 改为 ${master[k]}。`;
+  }else{
+    f.history=`重检未通过，${labels[next]}仍为 ${f.values[next]}。请修复后重检。`;
+  }
+}
+function recheck(){
+  if(!selected.size || pending)return;
+  const batch=new Set(selected);
+  pending=batch;
+  $("last").textContent=`正在重检 ${batch.size} 个文件…`;
+  paint();
+  setTimeout(()=>{
+    const focused=document.activeElement;
+    const focusFile=files.find(f=>f.row.contains(focused));
+    batch.forEach(resolveFile);
+    const pass=[...batch].filter(matches.pass).length;
+    pending=null;
+    $("last").textContent=`重检完成 · ${pass} 通过 · ${batch.size-pass} 仍异常`;
+    reconcile();
+    paint();
+    if(focusFile?.row.hidden)(visible()[0]?.button || $("showAll")).focus({preventScroll:true});
+    if(focused===$("note"))focused.scrollIntoView({block:"nearest"});
+  },1800);
+}
+function reconcile(){
+  if(matches[filter](active))return;
+  const shown=visible();
+  // Keep the editor mounted until the person leaves it, even if its row no longer matches.
+  if($("note")===document.activeElement)return;
+  active=shown.find(f=>f.index>active.index)||shown.at(-1)||active;
+  if(!shown.length || narrow)expanded=false;
+}
+$("all").onchange=e=>{
+  for(const f of visible())if(!running(f)){
+    if(e.target.checked)selected.add(f);else selected.delete(f);
+  }
+  updateSelection();
+};
+$("clear").onclick=()=>{
+  for(const f of selected)if(!running(f))selected.delete(f);
+  updateSelection();
+  $("start").focus({preventScroll:true});
+};
+$("prev").onclick=()=>showFile(visible()[visible().indexOf(active)-1]);
+$("next").onclick=()=>showFile(visible()[visible().indexOf(active)+1]);
+$("fix").onclick=()=>{
+  if(running(active)||matches.pass(active))return;
+  active.ready=!active.ready;
+  const leaving=!matches[filter](active);
+  reconcile();
+  paint();
+  if(leaving)(visible()[0]?.button || $("showAll")).focus({preventScroll:true});
+};
+$("note").oninput=e=>{active.note=e.target.value};
+$("start").onclick=recheck;
+$("return").onclick=()=>{
+  setFilter(filter);
+  (visible()[0]?.button || $("showAll")).focus();
+};
+$("showAll").onclick=()=>{setFilter("all");tabs[0].focus()};
+tabs.forEach(tab=>tab.onclick=()=>setFilter(tab.dataset.filter));
+new ResizeObserver(()=>{
+  const focused=document.activeElement;
+  if(narrow!==inlineMode()){
+    narrow=inlineMode();
+    if(!narrow && visible().length)expanded=true;
+    paint();
+    if(focused?.isConnected && focused.getClientRects().length)focused.focus({preventScroll:true});
+  }
+  if(focused===$("note"))focused.scrollIntoView({block:"nearest"});
+}).observe(document.querySelector(".work"));
+files.forEach(makeRow);
+paint();
+</script>
+</body>
+</html>

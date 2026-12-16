@@ -1,8 +1,10 @@
 interface:
   display_name: "Design Craft"
-  short_description: "Design, refine, and critique UI around one clear purpose"
+  short_description: "Turn taste into deliberate, verified UI craft"
+  icon_small: "./assets/mark.svg"
+  icon_large: "./assets/mark.svg"
   brand_color: "#C4361C"
-  default_prompt: "Use $design-craft to review this screen, explain what draws attention away from the main task, and recommend the most useful change."
+  default_prompt: "Use $design-craft to design, upgrade, or review this interface. Ground decisions in the product and real content, keep secondary detail out of the way, and verify the rendered result."
 
 policy:
   allow_implicit_invocation: true

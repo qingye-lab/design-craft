@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蒲港听景志</title>
+<style>
+body{max-width:880px;margin:0 auto;padding:0 18px 32px;font:16px/1.75 system-ui,sans-serif;color:#282925;background:#fffef9}
+header,footer{padding:14px 0;border-bottom:2px solid #486040}
+header a{font:700 1.5rem serif;color:#364a2f}
+footer{margin-top:32px;font-size:.875rem;color:#545850;border-top:1px solid #abb5a5;border-bottom:none}
+a{color:#284e77;text-underline-offset:3px}
+h1{font-size:1.4rem;margin-bottom:0}
+h2{font-size:1.1rem;margin:1.2em 0 .3em}
+p{margin:.55em 0}
+label{display:block}
+form{display:flex;align-items:end;flex-wrap:wrap;gap:12px;background:#edf1e9;padding:12px}
+label:first-child{flex:1 1 230px;min-width:0}
+input,select,button{font:inherit;color:inherit;box-sizing:border-box;padding:5px 9px;border:1px solid #999;background:white;min-height:40px}
+input,select{display:block;width:100%}
+button{cursor:pointer;background:#f8f8f8}
+ul{list-style:none;padding:0;margin:0}
+li{padding:12px 0;border-top:1px solid #c8cec2}
+li a{display:block;font-weight:600}
+small,.meta{font-size:.9rem;color:#5a6353}
+article{max-width:680px;margin:24px auto;line-height:1.9}
+article nav a{display:block;padding:4px 0}
+@media(max-width:540px){label:first-child{flex-basis:100%}label{flex:auto}form{gap:8px}input,select,button{padding:4px}}
+</style>
+</head>
+<body>
+<header><a href="#/catalog">蒲港听景志</a>　街坊采录小组</header>
+<main id="main"></main>
+<footer>蒲港听景志 · 文字公开本　录音仅供组内核对。</footer>
+<script>
+const sounds = [
+  {
+    id:'PG-01', title:'石阶底下的空鼓', area:'北埠', place:'洗帆阶第七级', kind:'风与水',
+    date:'2025-03-08', time:'06:40', by:'彭楠', voice:'咚、咕噜、咚',
+    when:'退潮刚露出第七级，北风小，岸边没人洗东西。',
+    note:'隔着栏杆听，声音像有人在栈桥底下敲一面小鼓。每次先有一记闷响，拖出一串碎泡声，接着才是下一响。十来分钟里，最响的地方随水面往下移了一级。',
+    source:'第七级石阶下有一个向水面敞开的空洞。水涌进去时洞口被封住，退出来时能看见一串气泡。和码头绞盘那种等间隔的敲击相比，这里的两记鼓点有时会挤得很近。',
+    related:['PG-03','PG-10']
+  },
+  {
+    id:'PG-02', title:'修网棚里过木梭', area:'北埠', place:'榕树巷修网棚', kind:'人声与手作',
+    date:'2025-03-18', time:'14:15', by:'江苇', voice:'唰、嗒嗒',
+    when:'午后棚门开着，摊开的旧网从门楣一直垂到地面。',
+    note:'木梭从网眼间穿过去，细长的一声像抖开纸扇。接下来的两下短音很轻，得等隔壁收音机停下来才能辨清。两个人对坐着补网，偶尔会有四下短音接在一起。',
+    source:'坐在门边的阿姐示范了一遍。长声来自麻线擦过旧网，第一下短音是木梭碰上网尺，第二下是指节压住线结时网尺撞到竹凳。换成小网眼以后，长声缩短了许多。',
+    related:['PG-05','PG-08']
+  },
+  {
+    id:'PG-03', title:'码头绞盘的缺拍', area:'北埠', place:'旧渡口二号棚外', kind:'机械与器物',
+    date:'2025-04-02', time:'08:10', by:'杜为', voice:'嗒、嗒、嗒——咚',
+    when:'早班渡船靠岸后，木浮台上只留着收绳的人。',
+    note:'人走到售票亭背面，能听见一串清脆的短响，数到第三下总要等一等才落下一记重音。岸边水声很大时，只有最后那一下能传到台阶上。',
+    source:'棚里人在摇手动绞盘。短响和棘爪落下同步，摇柄转到棚柱旁要换一次手，空拍就出在这儿。末尾的咚声来自绳头带着的木坠落在浮台上。换人摇柄，停顿的位置也换了。',
+    related:['PG-01','PG-12']
+  },
+  {
+    id:'PG-04', title:'长檐下走动的雨', area:'东市', place:'米行街连廊', kind:'风与水',
+    date:'2025-04-26', time:'16:55', by:'江苇', voice:'沙沙、哒、哒哒',
+    when:'一阵急雨过后，檐口仍在滴水，店家已经把货摆回街边。',
+    note:'站在米行门前，能听见很薄的一层沙沙声从左往右跑。每隔几步就夹进一串清楚的水滴声。有人沿廊走过去，那层细声停了一小段，又从更远的地方接起来。',
+    source:'风把檐沟里的积水依次推过几处接缝，水珠先落在成排的竹帘上，再从帘脚滴到空铁盆里。店家卷起一面竹帘，沙沙声就断在那个位置。听清水滴落点，便能分出它和扫帚的声音。',
+    related:['PG-11','PG-07']
+  },
+  {
+    id:'PG-05', title:'豆花摊的两次吆喝', area:'东市', place:'双井口早市', kind:'人声与手作',
+    date:'2025-05-10', time:'06:05', by:'彭楠', voice:'热嘞——热嘞、笃笃',
+    when:'早市刚开，井口到菜巷之间还没有撑起遮阳篷。',
+    note:'第一声拉得长，尾音贴着对面白墙传回来。第二声又轻又近，跟着两声木头响。走到井台另一侧，能听清第二声末尾还带着一个人名。',
+    source:'老摊主招呼过路人，坐在锅旁的女儿接着报熟客的碗数。她用长柄勺轻敲两下木盖，提醒后面的人送碗。遮阳篷支起来以后，第一声的回音就不大听得出了。',
+    related:['PG-02','PG-11']
+  },
+  {
+    id:'PG-06', title:'冰铺门后的长喘气', area:'东市', place:'鱼巷南口冰铺', kind:'机械与器物',
+    date:'2025-06-21', time:'11:23', by:'杜为', voice:'嗡——噗、嘶',
+    when:'中午卸完冰，临街的长柜合上盖，屋里只剩一位看店人。',
+    note:'街上听见一股低音，进门反倒不明显。低音停下时，后墙有一声短促的噗，紧接着是越来越细的一股气声。隔了几分钟，脚下又开始微微发颤。',
+    source:'看店人指给我们看柜后那台旧制冷机。低音起落和机器运转一致，柜脚挨着临街的木板，振动传到了门外。后墙的气声和低音不会同时出现，倒是巷口风扇一直在响。',
+    related:['PG-09','PG-12']
+  },
+  {
+    id:'PG-07', title:'竹篱拐角的一声哨', area:'西坡', place:'半山茶园北篱', kind:'风与水',
+    date:'2025-07-12', time:'15:20', by:'杜为', voice:'呜——咻',
+    when:'坡下来的风吹得茶树翻出叶背，竹篱上的布条指向小屋。',
+    note:'贴近拐角能听见一声很细的哨，转过弯只剩竹叶相擦。风越大声音越高，最响时会一下子断开。隔了一会儿，哨音又从低处慢慢升起来。',
+    source:'篱笆顶端有一截侧面开裂的空竹。园主把手掌虚拢在裂口前，哨音立刻变低。相邻几根竹子也在晃，发出的却是短而钝的碰撞声。沿篱走三步就能把两种声音分开。',
+    related:['PG-04','PG-09']
+  },
+  {
+    id:'PG-08', title:'晒席场的翻边声', area:'西坡', place:'白塔脚晒席场', kind:'人声与手作',
+    date:'2025-08-05', time:'09:50', by:'江苇', voice:'唰、啪、沙沙',
+    when:'晨露干透，两排新席摊在青砖上，场边有三个人轮流翻晒。',
+    note:'每过一阵就有一声很宽的响动，像一张厚纸被人抖开。啪声落下后，细碎的沙沙声才从砖面上冒出来。头几次我们以为有人在扫地。',
+    source:'两人提起席边让空气从下面鼓进去，翻过来时远端先拍地。第三个人把翘起的边角向外拉平，席背在砖上拖出最后一段碎声。轻薄的旧席只有最后这一下。',
+    related:['PG-02','PG-11']
+  },
+  {
+    id:'PG-09', title:'老水塔报满的细鸣', area:'西坡', place:'石榴巷水塔下', kind:'机械与器物',
+    date:'2025-08-19', time:'17:42', by:'彭楠', voice:'嗡、咿——嗒',
+    when:'傍晚补水，巷里停了风，水塔旁的菜摊正收拾竹筐。',
+    note:'贴着小卖部门前的墙，能听见一股持续的低鸣。过了几分钟，高得多的一声从头顶钻出来，细鸣结束时有一记很轻的嗒，随后街上安静了许多。',
+    source:'值班人说，补水快结束时，塔顶的浮球阀只剩很小一道缝。我们第二天又来了一次，细鸣和进水管的轻颤同时消失。巷口刮起风来，塔上依旧安静。',
+    related:['PG-06','PG-07']
+  },
+  {
+    id:'PG-10', title:'桥洞里的第二阵水声', area:'南汊', place:'三孔桥东洞', kind:'风与水',
+    date:'2025-09-13', time:'10:28', by:'彭楠', voice:'哗啦、咕噜、哗啦',
+    when:'涨潮到桥脚白线，水面平缓，河心有一条小船划过。',
+    note:'船从桥下过去，先听见贴着脚边的一阵水响。数到四五下，洞深处又像有一条船过来。第二阵明显短些，末尾带着气泡破裂的声音。',
+    source:'桥洞内侧有一段向岸边折回去的矮墙。第一阵水拍过石脚，余波碰到矮墙再折回来。站在桥头看，第二阵响起时折回的波纹正好抵达东洞口。',
+    related:['PG-01','PG-12']
+  },
+  {
+    id:'PG-11', title:'清晨扫过石板缝', area:'南汊', place:'榆钱里长巷', kind:'人声与手作',
+    date:'2025-10-20', time:'05:52', by:'杜为', voice:'沙沙、嚓、沙沙',
+    when:'头天夜里下过雨，石板缝还湿着，巷子两头都没有车。',
+    note:'窗下的沙沙声总是两长一短，短的一下特别粗。隔着院墙听，很像檐上的水流到了尽头。走到门口才发现，每一轮声音都比上一次更靠近巷尾。',
+    source:'清扫人用竹扫帚左右各推一遍，再把扫帚竖起来剔出石板缝里的落叶。短音只出现在砖缝处。到巷尾换成平整的水泥地，最后那一声就没了。',
+    related:['PG-04','PG-08']
+  },
+  {
+    id:'PG-12', title:'摇橹时的木头低语', area:'南汊', place:'芦湾小渡', kind:'机械与器物',
+    date:'2025-11-06', time:'07:18', by:'江苇', voice:'吱呀、咚、吱呀',
+    when:'清晨河面无风，摆渡人划着空船从对岸回来。',
+    note:'船还在河心时，岸上先听见一长一短两声吱呀。靠岸后每次转向又多出很轻的一下咚。船头已经碰岸，最后一声吱呀才停。',
+    source:'橹柄压着木架来回转动，长音出在向外推的半圈，短音出在回收时。靠岸那几下低响来自挂在船侧的木护板。摆渡人把橹搁平，水还在响，木架上的声音已经消失。',
+    related:['PG-03','PG-10']
+  }
+];
+
+const main = document.getElementById('main');
+const lookup = id => sounds.find(s => s.id === id);
+function options(key) {
+  return Array.from(new Set(sounds.map(s => s[key])), value => '<option>' + value + '</option>').join('');
+}
+function link(s) {
+  return '<a href="#/sound/' + s.id + '">' + s.title + '</a>';
+}
+function catalog() {
+  document.title = '蒲港听景志';
+  main.innerHTML = `
+    <h1>采录目录</h1>
+    <p>按采录日期排列。可查地点、拟声、记录人和正文中的字词。</p>
+    <form id="search">
+      <label>查找<input type="search" name="q" placeholder="如 沙沙、石阶"></label>
+      <label>片区<select name="area"><option value="">全镇</option>${options('area')}</select></label>
+      <label>声源<select name="kind"><option value="">全部</option>${options('kind')}</select></label>
+      <button>查询</button><button type="reset">清空</button>
+    </form>
+    <p id="count" role="status"></p><ul id="list"></ul>`;
+  const form = document.getElementById('search');
+  function render() {
+    const {q, area, kind} = form.elements;
+    const rows = sounds.filter(s => (!area.value || area.value === s.area) && (!kind.value || kind.value === s.kind) &&
+      [s.id,s.title,s.place,s.area,s.kind,s.voice,s.date,s.by,s.when,s.note,s.source].join(' ').toLowerCase().includes(q.value.trim().toLowerCase()));
+    document.getElementById('count').textContent = rows.length ? '找到 ' + rows.length + ' 篇' : '没有找到记录，请换个词或清空条件。';
+    document.getElementById('list').innerHTML = rows.map(s => `<li>${link(s)}
+      <small>${s.id}　${s.area} · ${s.place}　${s.kind}　${s.date}</small><br>${s.voice}</li>`).join('');
+  }
+  form.addEventListener('submit', e => {e.preventDefault(); render()});
+  form.addEventListener('reset', () => setTimeout(render, 0));
+  render();
+}
+function read(id) {
+  const s = lookup(id);
+  if (!s) {
+    document.title = '未收录 · 蒲港听景志';
+    main.innerHTML = '<h1>没有这条采录</h1><a href="#/catalog">查看采录目录</a>';
+    return;
+  }
+  document.title = s.title + ' · 蒲港听景志';
+  main.innerHTML = `<article>
+    <a href="#/catalog">回到采录目录</a>
+    <h1>${s.title}</h1>
+    <p class="meta">${s.id}　${s.area} · ${s.place}　${s.kind}<br>${s.date} ${s.time}　${s.by} 记录</p>
+    <h2>现场</h2><p>${s.when}</p>
+    <h2>听见什么</h2><strong>${s.voice}</strong><p>${s.note}</p>
+    <h2>声音从哪儿来</h2><p>${s.source}</p>
+    <h2>接着读</h2><nav>${s.related.map(id => link(lookup(id))).join('')}</nav>
+  </article>`;
+}
+function route() {
+  if (!location.hash || location.hash === '#/catalog') catalog();
+  else read(location.hash.startsWith('#/sound/') ? location.hash.slice(8) : '');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

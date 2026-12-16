@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回潮 · 诗集选版</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fbf9f4;
+    --ink: #27231e;
+    --muted: #6a655d;
+    --rule: #d6d1c7;
+    --red: #af3a20;
+    --wash: #f7e4d7;
+    --song: "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", SimSun, "FangSong", serif;
+    --ui: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--ui); -webkit-font-smoothing: antialiased }
+  p,h1,h2 { margin: 0 }
+  button,input { font: inherit; color: inherit }
+  button,label,input[type=radio] { cursor: pointer; touch-action: manipulation }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 3px }
+  main { container-type: inline-size; width: min(88%, 62rem); margin: clamp(1.7rem, 6.7vh, 5rem) auto; padding-bottom: env(safe-area-inset-bottom) }
+  header,.series,.notes,.title,.choice,.options,label,.feedback { display: flex; align-items: center }
+  header { justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-bottom: 1.45rem; border-bottom: 1px solid var(--ink) }
+  .series { gap: .8rem; font: 600 1.1rem/1.2 var(--song); letter-spacing: .2em }
+  .series svg { width: 1.65rem }
+  .notes { gap: .28rem 1.75rem; flex-wrap: wrap; font-size: .84rem; color: var(--muted) }
+  .notes b { margin-right: .7em; color: var(--red); font-weight: 550; letter-spacing: .08em }
+  .leaf { display: grid; grid-template-columns: minmax(0, 1fr) 19%; padding: clamp(2.2rem, 7.2cqw, 5.2rem) 0 1.85rem }
+  .title { flex-direction: column; grid-column: 2; grid-row: 1; gap: 1.65rem }
+  h1 { font: 600 clamp(3rem, 6.85cqw, 4.25rem)/1.1 var(--song); writing-mode: vertical-rl; letter-spacing: .13em }
+  .moon { width: clamp(2.45rem, 5.6cqw, 3.75rem); color: #cf4731 }
+  .spread {
+    grid-column: 1; grid-row: 1; display: grid; align-items: start;
+    --size: clamp(1.35rem, 2.8cqw, 1.78rem);
+    grid-template-columns: .2fr repeat(3, 1fr) 1.42fr 1.26fr 2fr repeat(2, 1fr) 1.42fr;
+    position: relative;
+    grid-template-rows: 1fr;
+  }
+  .pair { display: contents }
+  .side,h2 { min-width: 0; grid-row: 1 }
+  @container (width > 48rem) {
+    .spread::before { content: ""; grid-column: 6; grid-row: 1; width: 1px; background: var(--rule); align-self: stretch; justify-self: center }
+    .pair:nth-child(2) .side:first-child { grid-column: 9 }
+    .pair:nth-child(3) .side:first-child { grid-column: 8 }
+    .pair:nth-child(4) .side:first-child { grid-column: 7 }
+    .pair:nth-child(2) .side:last-child { grid-column: 4 }
+    .pair:nth-child(3) .side:last-child { grid-column: 3 }
+    .pair:nth-child(4) .side:last-child { grid-column: 2 }
+    h2:first-child { grid-column: 10 }
+    h2:last-child { grid-column: 5 }
+  }
+  h2 { justify-self: center; color: var(--ink); font: 600 1.17rem/1.6 var(--song); writing-mode: vertical-rl; letter-spacing: .17em }
+  h2 small { margin-top: 1.1em; font: 400 .81rem/1.5 var(--ui); color: var(--muted); letter-spacing: .18em }
+  .which { display: none }
+  .lines { display: flex; flex-direction: row-reverse; align-items: start; justify-content: space-around; min-width: 0 }
+  .line {
+    writing-mode: vertical-rl; position: relative; display: block; border: 0; background: transparent;
+    padding: 0 .24em; min-width: 44px; text-align: start;
+    font: 400 var(--size)/1.6 var(--song); letter-spacing: .24em; white-space: nowrap;
+  }
+  .line:focus-visible { outline-offset: 0 }
+  .phrase { padding-block: .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+  .phrase.paired { background-color: var(--wash); border-inline-start: 1px solid var(--red) }
+  .line[aria-pressed=true]::before { content: ""; position: absolute; width: .22em; height: .22em; border-radius: 50%; background: var(--red); inset-inline-start: -.62em; inset-block-start: calc(50% - .11em) }
+  .correction { position: relative; color: var(--red); font-style: normal }
+  .correction::after { content: ""; position: absolute; width: 1.18em; height: 1.18em; left: 50%; top: 50%; border: 1px solid currentColor; border-radius: 49% 50% 46% 52%; transform: translate(-50%, -58%) rotate(-12deg); pointer-events: none }
+  .break { width: .84em; height: .84em; vertical-align: middle; color: var(--red); transform: rotate(90deg) }
+  .join { position: relative }
+  .join::before { position: absolute; content: ""; block-size: .32em; inline-size: 1em; inset-inline-start: -.62em; inset-block-end: -.24em; border-block-end: 1px solid var(--red); border-radius: 44%; transform: rotate(-5deg) }
+  #comparison { padding: 1.6rem 0; font-size: .87rem; line-height: 1.7; color: var(--muted); text-align: center }
+  #comparison[data-active=true] { color: var(--red) }
+  form { border-top: 1px solid var(--rule); padding-top: 1.35rem }
+  .choice { flex-wrap: wrap; justify-content: space-between; gap: .65rem 1rem }
+  .options { flex-wrap: wrap; gap: .5rem 1.65rem }
+  #draft-label { font: 600 1.14rem/1.5 var(--song); letter-spacing: .08em }
+  label { min-height: 44px; min-width: 44px; gap: .5rem; font-size: .96rem }
+  input[type=radio] { accent-color: var(--red); height: 1.08em; width: 1.08em; margin: 0 }
+  @media (forced-colors:none) {
+    input[type=radio] { appearance: none; border: 1px solid #8a8477; border-radius: 50%; background: transparent }
+    input[type=radio]:checked { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 3px var(--paper) }
+  }
+  label:has(:checked) { color: var(--ink); font-weight: 600 }
+  #save {
+    display: inline-flex; align-items: center; gap: .45em; color: var(--red);
+    border: 0; background: transparent; min-height: 44px; padding: .3rem 0;
+    font: 600 1rem/1.55 var(--song); letter-spacing: .055em; text-align: left;
+  }
+  #save svg { width: 1.27em; flex: none }
+  #save[aria-disabled=true] { color: var(--muted); cursor: default; font-weight: 500 }
+  #save[aria-busy=true] { cursor: progress }
+  .feedback { flex-wrap: wrap-reverse; gap: .35rem 1.5rem; justify-content: space-between; margin-top: .65rem; color: var(--muted); font-size: .82rem }
+  #status[data-error=true] { color: var(--red); font-weight: 600 }
+  @media (hover:hover) {
+    .line:hover .phrase:not(.paired) { background-color: #edeae1 }
+    label:hover { color: var(--red) }
+    #save:hover:not([aria-disabled=true]) span { text-decoration: underline; text-underline-offset: .3em }
+  }
+  @media (max-width: 44em) { main { width: calc(100% - 40px); margin: 1.55rem auto } }
+  @container (max-width: 48rem) {
+    header { gap: 1rem; padding-bottom: 1.05rem }
+    .notes { gap: .36rem 1.3rem; font-size: .82rem }
+    .leaf { display: block; padding: 1.75rem 0 .5rem }
+    .title { flex-direction: row; gap: 1.15rem; margin-bottom: 1.25rem }
+    h1 { writing-mode: horizontal-tb; font-size: clamp(1.95rem, 15cqw, 2.65rem); white-space: nowrap }
+    .moon { width: 2.28rem }
+    .spread { display: block; --size: clamp(1.25rem, 5.5cqw, 1.55rem) }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: .46rem }
+    .pair + .pair + .pair { border-top: 1px solid var(--rule) }
+    .headings { display: none }
+    .side { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); grid-column: auto; grid-row: auto }
+    .which { display: flex; justify-content: flex-start; align-items: center; height: max(44px, calc(var(--size) * 2.3)); font: 600 .95rem/1 var(--song); color: var(--muted) }
+    .lines { display: block }
+    .line { writing-mode: horizontal-tb; white-space: normal; font-size: var(--size); letter-spacing: .06em; min-height: 44px; width: 100%; text-indent: -.95em; padding: .35em 0 .35em .95em }
+    .line[aria-pressed=true]::before { inset-inline-start: -.56em; inset-block-start: 1.02em }
+    .correction::after { transform: translate(-52%, -49%) rotate(-12deg) }
+    .break { transform: none }
+    #comparison { text-align: start; padding: .4rem 0 1.25rem; font-size: .84rem }
+    form { padding-top: .8rem }
+    .options { gap: .18rem 1.18rem }
+    #draft-label { font-size: 1.06rem }
+    .choice { gap: .45rem .86rem }
+    #save { margin-left: auto }
+    .feedback { font-size: .81rem }
+    #status { width: 100%; min-height: 1.6em }
+    .example { font-size: .78rem }
+  }
+  @container (max-width: 16rem) {
+    .options { column-gap: .75rem }
+    #save { text-wrap: balance; margin-left: 0 }
+    #draft-label { flex-basis: 100% }
+    .side { grid-template-columns: 1.75rem minmax(0,1fr) }
+    .line { letter-spacing: 0 }
+  }
+  @container (max-width: 13rem) {
+    .spread { --size: 1.12rem }
+    .side { grid-template-columns: 1.5rem minmax(0,1fr) }
+    .notes p { text-wrap: pretty }
+  }
+  @media (forced-colors:active) {
+    .phrase.paired { text-decoration: underline double }
+    .line[aria-pressed=true]::before { background: ButtonText }
+    #save[aria-disabled=true] { border-color: GrayText; color: GrayText }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="series">
+      <svg aria-hidden="true" viewBox="0 0 36 26" fill="currentColor"><path d="M1 2c6 0 11 .6 16 4v18c-5-3.5-11-4-16-4zm34 0c-6 0-11 .6-16 4v18c5-3.5 11-4 16-4z"/></svg>
+      诗稿对读
+    </p>
+    <div class="notes">
+      <p><b>换字</b>甲作「湾」，乙作「滩」</p>
+      <p><b>断行</b>「了」后，甲另起一行，乙连写</p>
+    </div>
+  </header>
+  <div class="leaf">
+    <div class="title">
+      <h1>回潮</h1>
+      <svg class="moon" viewBox="0 0 100 126" fill="currentColor" aria-hidden="true">
+        <clipPath id="orb"><circle cx="50" cy="50" r="49"/></clipPath>
+        <g clip-path="url(#orb)"><path d="M0 0h100v52H0zm-1 54h104v8H0zm2 11h97v5H1zm6 8h91v4H7zm6 8h75v3H13z"/></g>
+        <path d="M12 88h64l10 2H24zm13 7h50l-14 1H16zm4 6h46l-6 2H40zm11 6h32l-2 2H33zm-9 7h22l10 1H40zm15 6h10l-2 1H42z"/>
+      </svg>
+    </div>
+    <section class="spread" aria-label="《回潮》甲版四行，乙版三行，点选诗行可对读">
+      <div class="pair headings">
+        <h2>甲版<small>四行</small></h2>
+        <h2>乙版<small>三行</small></h2>
+      </div>
+      <div class="pair">
+        <div class="side">
+          <span class="which" aria-hidden="true">甲</span>
+          <div class="lines">
+            <button type="button" class="line" data-line="a1" aria-label="甲版第1行，风把河湾吹亮" aria-pressed="false"><span class="phrase" data-part="1">风把河<i class="correction">湾</i>吹亮</span></button>
+          </div>
+        </div>
+        <div class="side">
+          <span class="which" aria-hidden="true">乙</span>
+          <div class="lines">
+            <button type="button" class="line" data-line="b1" aria-label="乙版第1行，风把河滩吹亮" aria-pressed="false"><span class="phrase" data-part="1">风把河<i class="correction">滩</i>吹亮</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="side">
+          <span class="which" aria-hidden="true">甲</span>
+          <div class="lines">
+            <button type="button" class="line" data-line="a2" aria-label="甲版第2行，船仍停在桥下" aria-pressed="false"><span class="phrase" data-part="2">船仍停在桥下</span></button>
+          </div>
+        </div>
+        <div class="side">
+          <span class="which" aria-hidden="true">乙</span>
+          <div class="lines">
+            <button type="button" class="line" data-line="b2" aria-label="乙版第2行，船仍停在桥下" aria-pressed="false"><span class="phrase" data-part="2">船仍停在桥下</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="side">
+          <span class="which" aria-hidden="true">甲</span>
+          <div class="lines">
+            <button type="button" class="line" data-line="a3" aria-label="甲版第3行，谁收起了，行末断行" aria-pressed="false"><span class="phrase" data-part="3">谁收起了</span><svg class="break" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5v6q0 4-4 4H4m5-5-5 5 5 5"/></svg></button>
+            <button type="button" class="line" data-line="a4" aria-label="甲版第4行，最后一枚月亮" aria-pressed="false"><span class="phrase" data-part="4">最后一枚月亮</span></button>
+          </div>
+        </div>
+        <div class="side">
+          <span class="which" aria-hidden="true">乙</span>
+          <div class="lines">
+            <button type="button" class="line" data-line="b3" aria-label="乙版第3行，谁收起了最后一枚月亮" aria-pressed="false"><span class="phrase" data-part="3">谁收起了</span><span class="phrase" data-part="4"><span class="join">最</span>后一枚月亮</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="reading">
+    <p id="comparison" role="status" aria-atomic="true">点选诗句，对读另一版的对应字句。</p>
+  </div>
+
+  <form id="editor" aria-label="选择并保存工作底稿">
+    <div class="choice">
+      <div class="options" role="radiogroup" aria-labelledby="draft-label" aria-describedby="status">
+        <span id="draft-label">工作底稿</span>
+        <label><input type="radio" name="draft" value="甲版">甲版</label>
+        <label><input type="radio" name="draft" value="乙版">乙版</label>
+      </div>
+      <button id="save" type="submit" aria-disabled="true" aria-describedby="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 17.6 6 13 16.2 2.8a2 2 0 0 1 2.8 0l1.2 1.3a2 2 0 0 1 0 2.8L10 17l-5.8 1.6zM14.4 4.7l3.9 4M5.9 13.4l3.7 3.5M3 21c7-1 13-1 18 0"/>
+        </svg><span>保存</span>
+      </button>
+    </div>
+    <div class="feedback">
+      <span class="example">校样演示，仅在本页保存</span>
+      <p id="status" role="status" aria-atomic="true">请选择工作底稿。</p>
+    </div>
+  </form>
+</main>
+<script>
+  const lines = [...document.querySelectorAll('.line')];
+  const phrases = [...document.querySelectorAll('.phrase')];
+  const readout = document.getElementById('comparison');
+  const hint = readout.textContent;
+  const matching = {
+    a1: '甲版第一行「湾」，对应乙版第一行「滩」。',
+    b1: '乙版第一行「滩」，对应甲版第一行「湾」。',
+    a2: '甲版第二行与乙版第二行相同。',
+    b2: '乙版第二行与甲版第二行相同。',
+    a3: '甲版第三行，对应乙版第三行的「谁收起了」。',
+    a4: '甲版第四行，对应乙版第三行的「最后一枚月亮」。',
+    b3: '乙版第三行，对应甲版第三、四行。'
+  };
+  function compare(line) {
+    const active = line && line.getAttribute('aria-pressed') !== 'true' ? line : null;
+    const parts = new Set(active ? [...active.querySelectorAll('.phrase')].map(p => p.dataset.part) : []);
+    for (const item of lines) item.setAttribute('aria-pressed', String(item === active));
+    for (const phrase of phrases) phrase.classList.toggle('paired', parts.has(phrase.dataset.part));
+    readout.dataset.active = String(!!active);
+    readout.textContent = active ? '对读 · ' + matching[active.dataset.line] : hint;
+  }
+  for (const line of lines) line.addEventListener('click', () => compare(line));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') compare(null) });
+
+  const editor = document.getElementById('editor');
+  const save = document.getElementById('save');
+  const label = save.querySelector('span');
+  const statusText = document.getElementById('status');
+  const choices = [...editor.querySelectorAll('input[name=draft]')];
+  let saved = '', failed = '', pending = false, firstTry = true;
+  const selected = () => choices.find(input => input.checked)?.value || '';
+  function refresh() {
+    const draft = selected();
+    const complete = !!draft && draft === saved;
+    const error = !!draft && failed === draft && !pending;
+    save.setAttribute('aria-disabled', String(pending || !draft || complete));
+    save.setAttribute('aria-busy', String(pending));
+    for (const radio of choices) radio.disabled = pending;
+    if (!draft) label.textContent = '保存底稿';
+    else if (pending) label.textContent = '正在保存' + draft + '…';
+    else if (complete) label.textContent = draft + '已保存';
+    else if (error) label.textContent = '重试保存' + draft;
+    else label.textContent = '保存' + draft + '为底稿';
+    statusText.dataset.error = String(error);
+    statusText.textContent = pending ? '正在保存' + draft + '…'
+      : !draft ? '请选择工作底稿。'
+      : error ? '保存失败。已保留' + draft + '的选择，请重试。'
+      : complete ? '已将' + saved + '保存为工作底稿。'
+      : saved ? '已保存' + saved + '，当前选择的' + draft + '尚未保存。'
+      : '已选' + draft + '，尚未保存。';
+  }
+  for (const radio of choices) radio.addEventListener('change', refresh);
+  editor.addEventListener('submit', e => {
+    e.preventDefault();
+    const draft = selected();
+    if (pending || !draft || saved === draft) return;
+    pending = true;
+    refresh();
+    setTimeout(() => {
+      pending = false;
+      if (firstTry) {
+        failed = draft;
+        firstTry = false;
+      } else {
+        saved = draft;
+        failed = '';
+      }
+      refresh();
+    }, 420);
+  });
+  refresh();
+</script>
+</body>
+</html>

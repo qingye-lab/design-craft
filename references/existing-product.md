@@ -1,38 +1,34 @@
-# Changing a product people already know
+# Existing Product: Protect Decisions, Replace Accidents
 
-Use the current implementation to find out **what exists** and accepted work to find out **what to protect**. They can disagree. Scale these checks to the affected surface; the lists are working notes, not mandatory deliverables.
+Load when lifting a screen, rebuilding an existing product, or reconciling requests with live code and history. Replacing accidental defaults is cheap; silently overturning a human decision is not.
 
-## Separate decisions from observations
+## 1. Separate Two Baselines
 
-**Decided.** Within the project and history available for this task, search by screen, component and the person's own terms (宽、丑、图标、对齐). Include earlier relevant decisions, not just the last few messages. Record the choice, source, date, platform, screen and state. A preference for no icons in the sidebar says nothing about launcher tiles. A selected layout doesn't ratify every incidental detail drawn beside it.
+**Decided (binding until revised by the person).** Search project history, docs, and notes by surface, component, and the person's own words (e.g., 宽、丑、图标、对齐、布局), including amendments and rejected options.
+- Only the person's words and approved work establish a decision (verify timestamps and time zones). Agent summaries, merges, silence, or modified dates are **not** acceptance; approving a layout does not bind incidental details.
+- Scope each decision to its platform, screen, and state. Code nobody has seen running is not yet a decision.
+- When evidence is thin, provisionally protect identity, navigation, and core workflows, marking assumptions clearly.
 
-- Check later amendments, rejections and related handoffs, including work in parallel. Compare the time of the **decision**, accounting for time zones, not just file modification times. A newer proposal doesn't supersede an older choice.
-- Keep accepted, provisional, rejected and proposed distinct. An agent's summary, a merge, silence or approval of a plan is not acceptance of the resulting screen. If evidence is missing, protect established identity, navigation and core workflows provisionally; don't attribute them to the person.
-- Before presenting or applying a direction, refresh the relevant notes and check for concurrent changes. When documentation edits are in scope, maintain **one** project decision record: `date · platform/surface/state · decision · source · supersedes`. Link to it from handoffs. Don't overwrite concurrent work. Otherwise report the decision, without creating a log.
+**As-Is (replaceable when broken or dated).** Inspect the live build beside source: route/window, revision, viewport, theme, locale, permissions, and data state. Identify which layer owns each behavior (especially native shells hosting WebViews). Something in source missing from a capture may be build variant, flags, or permissions—verify before concluding.
 
-**As it is.** Pin the route or window, build/revision if known, viewport, theme, locale, permissions and data state. Inspect the rendered product alongside the code that owns it. Check whether a screenshot is the running version, an older accepted baseline, or an illustrative mockup. Resolve discrepancies before calling something removed or regressed.
+## 2. Scope & Two-Level Rollout
 
-For example, an old capture lacks a tab that exists in source. Check the target release, feature flags, permissions and selected mode. Keep the tab in the proposed inventory until accounted for. If you cannot run that build, name the uncertainty instead of silently losing the tab.
+If scope is ambiguous, default to the smaller change and say so, or ask one concrete question.
 
-Trace entry points, shortcuts, action counts, side effects and return paths. If selecting an environment also activates it and resets other tabs, a new list must not imply harmless browsing. Preserve behaviors absent from screenshots, including paste, context menus and keyboard shortcuts.
+- **Local fix / polish:** Preserve visual direction, structure, and tokens; fix smallest owning layer and check siblings.
+- **Single-screen lift:** Open layout, craft, and interaction on this screen while keeping brand, navigation, and core flows; build directly with matched before/after.
+- **Full rebuild / multi-screen redesign:** Before editing product code (unless waived), deliver: (1) a **capability inventory** so nothing is dropped; (2) **rendered previews of 2–3 genuinely distinct directions** on the 2–3 hardest/most different screens with trade-offs and a recommendation; (3) an **overturned-decision list** citing each revised human decision's source.
 
-Note names, icon placement, control sizes, grouping, dividers, selection and focus. Identify the shared component or native host responsible. A Web style fix won't reach a native title bar. Conversely, a global token can change a protected sidebar. Scope the change and recheck that protected surfaces still look and behave as before.
+**Rollout ground up:**
+1. **Task & data:** confirm the product actually supplies every fact/capability a control implies; flag missing data first.
+2. **Structure:** confirm every destination, navigation path, and return state earns its cost; verify whether selection also activates or clears results before changing browse-vs-activate behavior.
+3. **Shared foundation:** prove shared control roles, disclosure patterns, states, and tokens on the **2–3 most different screens** first, then record them in `DESIGN.md` (with date and rationale).
+4. **Screen by screen:** execute remaining screens against `DESIGN.md`; reopen shared rules if one screen breaks them.
 
-## Work at the layer that owns the problem
+## 3. Matched Comparisons & Ripple Checks
 
-Map each complaint to a cause or a hypothesis. For a staged redesign, settle each open layer with the person before investing in the next. For delegated implementation, check these dependencies yourself. For review only, diagnose across layers without requiring approvals or producing redesigns.
+- **Compare like with like:** Hold real names, counts, icons, selection, permissions, theme, viewport, and zoom constant across before/after; mask private values; note any variable that had to differ.
+- **Account for moved elements:** Trace every moved, merged, folded, or removed control—check its new path, shortcut, and step cost.
+- **Check callers:** Shared token or component changes can alter protected siblings; Web CSS cannot fix native chrome. Inspect at least one affected sibling and one protected surface.
 
-| Layer | Decision | Useful evidence |
-| --- | --- | --- |
-| Framework | Does each entry, mode, pane or window earn its cost? Do routes, search and navigation agree about peers? | Plain wireframes of affected top-level states and routes in and out. They settle structure, not finish. |
-| Foundations | Which controls set values, change views, toggle state or perform actions? How are grouping, size steps, selection, overlays and surfaces shared? | Apply the system to the screens that exposed the problem, including the tightest one. A component board alone cannot show fit. |
-| Pages | What leads in this state, and what changes on the next action? | Matched directions beside the current screen. Show the busiest relevant page, not just the shortest tab. |
-| Hierarchy | What reads first, what stays available, what owns focus and what covers what? | Chosen composition with full content, long labels, open layers, dismissal and return. |
-
-## Make comparisons honest
-
-- Take names, counts, icons, tokens and content from the product's own sources. Use safe representative samples if needed, label them and mask private values. Identify proxies for unavailable native assets or behavior.
-- Match content, state, viewport, theme and zoom across alternatives. Compare each to the same baseline. Keep a readable full-size view; a contact sheet only tests the big idea.
-- Account for each affected element as kept, moved, merged, conditionally hidden or removed. Check spatial separations as well as controls. Where did a moved action go? Can someone still reach it by keyboard? What costs another step?
-- Show the minimum supported size and the hardest relevant state. If an empty or temporary frame changes the shell, pair it with the next frame in **each** direction. Include the recoverable failure when it changes the choice.
-- Beside the work, name the recommendation, costs, decisions it would reverse, proposed capabilities that don't exist yet, and unchecked differences from the real build. Ask only for the unresolved choice.
+Close lifts and rebuilds with: what was kept, what was overturned and why, what is new, what became harder, and updated `DESIGN.md` (never write notes on a read-only review).

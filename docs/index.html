@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f7f3">
+<title>Design Craft · 界面设计样本</title>
+<style>
+:root {
+  color-scheme:light; --paper:#f8f7f3; --ink:#1d1e1b; --quiet:#686863; --accent:#ad351f;
+  color:var(--ink); background:var(--paper);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-synthesis:none; -webkit-font-smoothing:antialiased;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+body { max-width:108rem; margin-inline:auto; padding:0 clamp(20px,6.6vw,6.5rem) 2.5rem; container:book / inline-size }
+a,button { color:inherit; font:inherit; text-decoration:none }
+button { padding:0; border:0; background:none; cursor:pointer }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+svg { display:block }
+header,.identity,.manual,.dial { display:flex; align-items:center }
+header { padding-block:clamp(1rem,3vh,2.1rem); justify-content:space-between; gap:.6rem; flex-wrap:wrap }
+.identity { gap:.8rem; font-weight:500; letter-spacing:.03em; font-size:.96rem }
+.identity svg { width:2rem; flex:none }
+.manual { min-height:44px; gap:.5em; font-size:.94rem; font-weight:450; border-radius:1em }
+.manual svg { width:1.14em; flex:none }
+.manual:hover { color:var(--accent) }
+.spread { display:grid; grid-template-columns:41% 59%; grid-template-rows:auto auto; align-content:center; align-items:center; min-height:clamp(30rem,calc(100svh - 12rem),max(64vw,42rem)); padding-block:1.3rem }
+h1 {
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-weight:600; font-size:min(10vw,11.1rem); line-height:.94; letter-spacing:-.052em;
+  margin-left:-.065em; align-self:end
+}
+h1 .tight { letter-spacing:-.065em }
+h1 .craft {
+  display:block; font:italic 400 1.11em/.98 Baskerville,"Times New Roman",serif;
+  letter-spacing:-.025em; white-space:nowrap; margin-top:.03em;
+}
+h1 small { font:400 clamp(.83rem,1.14vw,1.15rem)/1.3 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:.02em; color:var(--quiet); display:inline-block; vertical-align:middle; margin-left:1.9em }
+.specimen { grid-column:2; grid-row:1 / span 2; min-width:0; position:relative }
+#fan { width:108%; margin-left:-4%; overflow:visible; pointer-events:none }
+#cover { cursor:grab; pointer-events:all; touch-action:none }
+#cover:active { cursor:grabbing }
+#leaves > g, #cover use { transition:fill .18s }
+#leaves > g > rect { opacity:var(--shadow,1) }
+#cover path, #cover text { fill:currentColor }
+#cover .rule { stroke:currentColor }
+#deck { filter:drop-shadow(2px 14px 9px #412a1329) drop-shadow(1px 3px 2px #24180d33) }
+.dial { justify-content:center; gap:.85rem; margin-top:-.5rem; font-size:.82rem; font-weight:500; letter-spacing:.06em; white-space:nowrap }
+.dial[hidden] { display:none }
+.dial input { appearance:none; background:transparent; width:min(8.3rem,35vw); min-width:0; height:44px; cursor:ew-resize; margin:0 }
+.dial input::-webkit-slider-runnable-track { height:1px; background:var(--ink) }
+.dial input::-moz-range-track { height:1px; background:var(--ink) }
+.dial input::-webkit-slider-thumb { appearance:none; margin-top:-.45rem; background:var(--ink); border-radius:50%; width:.96rem; height:.96rem }
+.dial input::-moz-range-thumb { border:none; background:var(--ink); border-radius:50%; width:.96rem; height:.96rem }
+nav {
+  display:grid; grid-template-columns:repeat(2,max-content); justify-items:start;
+  column-gap:clamp(2rem,4vw,5rem); align-self:start; margin-top:clamp(2rem,3.4vw,4.5rem)
+}
+nav a {
+  display:inline-flex; align-items:center; gap:.54em; min-height:max(46px,2.8em);
+  font-size:clamp(1rem,1.35vw,1.34rem); font-weight:480; letter-spacing:.03em; line-height:1.45;
+  border-radius:.25rem;
+}
+nav svg { flex:none; width:.92em; color:var(--quiet); transition:transform .2s ease-out }
+nav a:is(:hover,:focus-visible),nav a:is(:hover,:focus-visible) svg { color:var(--accent) }
+nav a:is(:hover,:focus-visible) svg { transform:translate(2px,-2px) }
+#guide {
+  --gutter:clamp(18px,6vw,28px);
+  width:min(25rem,86.8%); max-width:100%;
+  padding:12px var(--gutter) 18px; margin:0; position:fixed;
+  inset:clamp(4.9rem,10vh,6.25rem) max(6.6vw,50vw - 47.5rem) auto auto;
+  max-height:calc(100dvh - clamp(4.9rem,10vh,6.25rem) - 14px);
+  color:var(--ink); background:#fffefa; border:0; border-radius:22px;
+  box-shadow:0 20px 60px #201a101a,0 3px 14px #201a100c;
+  overscroll-behavior:contain; container:guide / inline-size;
+}
+html:has(#guide[open]) { overflow:hidden }
+#guide::backdrop { background:rgb(34 30 20 / 13%) }
+#guide[open] { animation:open .17s ease-out }
+@keyframes open { from { opacity:0; transform:translateY(var(--enter,-4px)) } }
+.dialog-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-block:4px 10px }
+h2 { display:flex; align-items:baseline; flex-wrap:wrap; gap:.2em .7em; font-size:1.15rem; font-weight:600; line-height:1.4 }
+h2 code { font:450 .83rem/1.45 ui-monospace,Menlo,monospace; color:var(--quiet); overflow-wrap:anywhere }
+.close { display:grid; place-items:center; border-radius:50%; width:44px; height:44px; margin-right:-9px; flex:none }
+.close svg { width:26px; color:#666560; background:#f2f1ec; border-radius:50%; padding:5px }
+.close:hover svg { background:#e6e5df; color:var(--ink) }
+.commands { border-top:1px solid #e9e7df; padding-top:9px }
+.command {
+  display:grid; grid-template-columns:max-content 1fr auto; text-align:left; align-items:baseline;
+  width:calc(100% + 24px); margin-inline:-12px; gap:4px .86rem; padding:16px 12px;
+  min-height:44px; border-radius:13px; line-height:1.45; -webkit-tap-highlight-color:transparent;
+}
+.command strong { font-size:1rem; font-weight:550; letter-spacing:.02em }
+.command .phrase { color:#64645e; font-size:.9rem; line-height:1.55; text-wrap:pretty }
+.command svg { align-self:center; width:19px; margin-right:3px; color:#76746e }
+.command .tick,.command.copied .sheets { display:none }
+.command.copied .tick { display:block }
+.command.copied strong,.command.copied svg { color:var(--accent) }
+@container guide (max-width:16.8rem) {
+  .command { grid-template-columns:1fr auto; column-gap:10px }
+  .command svg { grid-column:2; grid-row:1 / 3 }
+  .command .phrase { text-wrap:balance }
+}
+.command:focus-visible,.command:active { background:#f5f3ed }
+@media(hover:hover) {
+  .command:hover { background:#f5f3ed }
+  .command:hover svg { color:var(--accent) }
+}
+#manual-copy { width:100%; resize:vertical; font:inherit; line-height:1.5; border:1px solid #b7b4ac; color:inherit; background:transparent; border-radius:.5rem; padding:.5rem }
+#copy-state { font-size:.9rem; color:var(--quiet) }
+#copy-state:not(:empty) { margin:.45rem 0 }
+.sr-only { position:absolute; width:1px; height:1px; clip-path:inset(50%); white-space:nowrap; overflow:hidden }
+@media(max-width:44rem),(max-height:31rem) {
+  #guide { --enter:14px; inset:auto 0 0; margin-inline:auto; width:min(100%,30rem); border-radius:26px 26px 0 0; padding-bottom:calc(24px + env(safe-area-inset-bottom)); max-height:94dvh }
+  #guide::backdrop { background:rgb(34 30 20 / 29%) }
+}
+.defs { width:0; height:0; position:absolute }
+@container book (max-width:39rem) {
+  .identity { font-size:.88rem; gap:.65rem; text-wrap:balance }
+  .identity svg { width:1.7rem }
+  .manual { font-size:.9rem }
+  .spread { display:flex; flex-direction:column; align-items:stretch; padding-block:1.8rem 1rem; min-height:0 }
+  h1 { align-self:start; font-size:min(14.7cqw,5.5rem); line-height:1 }
+  h1 .craft { display:inline }
+  h1 small { font-size:.78rem; margin-left:1.3em }
+  .specimen { width:min(100%,30rem); align-self:center; margin-top:2.1rem }
+  .dial { font-size:.79rem; margin-top:.65rem }
+  nav { align-self:center; column-gap:clamp(2rem,14vw,6rem); margin-top:2.25rem }
+  nav a { font-size:1rem; min-height:max(50px,3rem) }
+}
+@container book (max-width:19rem) {
+  h1 { font-size:24cqw }
+  h1 .craft { display:block }
+  h1 small { font-size:min(.75rem,5.5cqw) }
+  .dial { gap:.35rem }
+  .dial input { width:0; flex:1 }
+  nav { column-gap:1rem }
+}
+@container book (max-width:13rem) {
+  nav { grid-template-columns:1fr; margin-top:1rem }
+  .specimen { margin-top:1rem }
+  .spread { padding-block:1rem }
+}
+@media(prefers-reduced-motion:reduce) { *,*::after { animation:none!important; transition:none!important } }
+@media(forced-colors:active) {
+  .dial input { appearance:auto }
+  #guide { border:1px solid }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mark" viewBox="0 0 48 32">
+    <path d="M0 0H28V14H0ZM20 18H48V32H20Z" fill="currentColor"/>
+    <path d="M20 0H28V32H20Z" fill="#c4361c"/>
+  </symbol>
+  <symbol id="link" viewBox="0 0 18 18">
+    <path d="M3.6 14.4 14 4M4.6 4H14v9.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45"/>
+  </symbol>
+  <symbol id="copy" viewBox="0 0 20 20">
+    <g fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="7" y="7" width="11" height="11" rx="3"/><path d="M13 4.3A2.8 2.8 0 0 0 10.2 2H5a3 3 0 0 0-3 3v5a3 3 0 0 0 2.3 2.9"/>
+    </g>
+  </symbol>
+</svg>
+<header>
+  <div class="identity"><svg viewBox="0 0 48 32" aria-hidden="true"><use href="#mark"/></svg>界面设计样本</div>
+  <button class="manual" type="button" aria-haspopup="dialog" aria-controls="guide">使用技能
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 8l5 5 5-5"/>
+    </svg>
+  </button>
+</header>
+<main>
+  <div class="spread">
+    <h1>Des<span class="tight">ign</span> <span class="craft">Craft<small>2.5.0</small></span></h1>
+    <div class="specimen">
+      <svg id="fan" viewBox="0 0 820 586" role="img" aria-label="一册围绕金属轴展开的印刷色样，最上一片印着 Design Craft 的交叠标志">
+        <defs>
+          <linearGradient id="light" x1="0" y1="0" x2=".3" y2="1">
+            <stop stop-color="#fff" stop-opacity=".08"/>
+            <stop offset=".7" stop-color="#180a06" stop-opacity=".03"/>
+            <stop offset="1" stop-color="#180a06" stop-opacity=".11"/>
+          </linearGradient>
+          <linearGradient id="edge">
+            <stop stop-color="#1e0b05" stop-opacity="0"/>
+            <stop offset=".78" stop-color="#1e0b05" stop-opacity=".19"/>
+            <stop offset="1" stop-color="#1e0b05" stop-opacity=".46"/>
+          </linearGradient>
+          <linearGradient id="chrome" x1=".35" x2=".45" y1="0" y2="1">
+            <stop stop-color="#504239"/><stop offset=".18" stop-color="#e4dcd3"/>
+            <stop offset=".4" stop-color="#fffdf6"/><stop offset=".72" stop-color="#888680"/>
+            <stop offset=".91" stop-color="#c7beb4"/><stop offset="1" stop-color="#faf4e2"/>
+          </linearGradient>
+          <radialGradient id="cap" cx=".45" cy=".35" r=".57">
+            <stop stop-color="#fff"/><stop offset=".8" stop-color="#e1dfd9"/><stop offset="1" stop-color="#92918f"/>
+          </radialGradient>
+          <g id="leaf">
+            <path d="M-65 50V-320q0 -3 3 -3H62q3 0 3 3V50q0 5 -5 5H-60q-5 0 -5 -5" stroke="#3b211d" stroke-opacity=".35" stroke-width="1.6"/>
+            <rect x="-65" y="-323" width="130" height="377" rx="3" fill="url(#light)" stroke="white" stroke-opacity=".46" stroke-width=".85"/>
+          </g>
+        </defs>
+        <g transform="translate(410 356)">
+          <g id="deck" aria-hidden="true">
+            <g id="leaves"></g>
+            <g id="cover" transform="rotate(113)">
+              <use href="#leaf" fill="#ff4820"/>
+              <g transform="rotate(-90)">
+                <path d="M162 -48h84v42h-84zM222 6h84v42h-84zM222 -48h24v96h-24z"/>
+                <path class="rule" stroke-width="1.5" d="M137 -48V48"/>
+                <g font-size="21" font-weight="700" letter-spacing="-.8">
+                  <text x="52" y="-30">Design</text><text x="52" y="-10">Craft</text>
+                </g>
+                <text x="52" y="46" font-size="13" letter-spacing=".5" font-weight="500">2.5.0</text>
+              </g>
+            </g>
+          </g>
+          <g id="pin">
+            <circle cy="2" r="16" fill="#452b15" opacity=".5"/>
+            <circle r="15" fill="url(#chrome)" stroke="#221f1a" stroke-width="1"/>
+            <circle r="11" fill="url(#cap)" stroke="#494644" stroke-width="1"/>
+            <path d="M-6 4L6 -4" stroke="#454443" stroke-width="3.5"/>
+            <path d="M-5 5L7 -3" stroke="#fff" stroke-width="1.2"/>
+          </g>
+        </g>
+      </svg>
+      <label class="dial" hidden><span>收拢</span>
+        <input type="range" min="0" max="240" value="226" step="1" aria-label="色样展开角度">
+        <span>展开</span>
+      </label>
+    </div>
+    <nav aria-label="交互样例">
+      <a href="turn-relay.html">组队报名<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#link"/></svg></a>
+      <a href="poem-variants.html">诗稿对读<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#link"/></svg></a>
+      <a href="delivery-checks.html">交片检查<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#link"/></svg></a>
+      <a href="cue-overlap.html">字幕调时<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#link"/></svg></a>
+    </nav>
+  </div>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialog-head">
+    <h2 id="guide-title">复制指令 <code>$design-craft</code></h2>
+    <form method="dialog">
+      <button class="close" aria-label="关闭" type="submit">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>
+      </button>
+    </form>
+  </div>
+  <div class="commands">
+    <button class="command" type="button">
+      <strong><span class="sr-only">复制</span>新建网站</strong>
+      <span class="phrase">按需求设计并实现</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use class="sheets" href="#copy"/><path class="tick" d="M3 10l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+    <button class="command" type="button">
+      <strong><span class="sr-only">复制</span>评审页面</strong>
+      <span class="phrase">只提建议，不改代码</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use class="sheets" href="#copy"/><path class="tick" d="M3 10l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+    <button class="command" type="button">
+      <strong><span class="sr-only">复制</span>精修界面</strong>
+      <span class="phrase">改进排版和控件</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use class="sheets" href="#copy"/><path class="tick" d="M3 10l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+    <button class="command" type="button">
+      <strong><span class="sr-only">复制</span>旧站改版</strong>
+      <span class="phrase">保留功能、数据和链接</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use class="sheets" href="#copy"/><path class="tick" d="M3 10l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <p id="copy-state" role="status"></p>
+  <textarea id="manual-copy" rows="3" readonly hidden aria-label="手动复制指令"></textarea>
+</dialog>
+<script>
+const colors = [
+  '#252224','#2c1b42','#2e278a','#211dc9','#2234ff','#4b62fb','#6a8bfe',
+  '#8faeff','#b3d0ff','#badfe6','#90dabb','#4abb99','#099080','#215c52',
+  '#fcf6e0','#fff49a','#ffdf33','#ffc10e','#ff9229','#fa6321','#ff3d08',
+  '#ec1813','#b61729','#832240','#e12c65','#fa81a1','#ffc5c8','#ffedc8','#252128'
+];
+const palettes = [
+  { paper:'#ff5c2b', ink:'#050e16', steps:['#050e16','#374047','#697077','#aab2ba','#f6f6f4','#ffb28e','#ff815e','#ff5c2b'] },
+  { paper:'#fbf9f4', ink:'#af3a20', steps:['#27231e','#615d54','#8a8477','#d6d1c7','#fbf9f4','#f7e4d7','#cf4731','#af3a20'] },
+  { paper:'#1b1c1f', ink:'#aecaff', steps:['#141517','#323338','#252f3c','#aecaff','#d9e8ff','#f4f4f5','#8caf9a','#ffb06e'] },
+  { paper:'#2449cb', ink:'#fafbfc', steps:['#141921','#142a51','#2449cb','#b5ccf8','#dfebff','#fafbfc','#d5dbe4','#525e70'] }
+];
+const deck = document.querySelector('#leaves');
+const cover = document.querySelector('#cover');
+const angle = document.querySelector('input');
+const leaves = colors.map(color => {
+  const leaf = document.createElementNS('http://www.w3.org/2000/svg','g');
+  leaf.innerHTML = '<rect x="-76" y="-316" width="12" height="356" fill="url(#edge)"/><use href="#leaf"/>';
+  leaf.setAttribute('fill',color);
+  deck.append(leaf);
+  return leaf;
+});
+const nav = document.querySelector('nav');
+const links = [...nav.querySelectorAll('a')];
+function preview(link) {
+  const palette = palettes[links.indexOf(link)];
+  const tones = palette?.steps ?? colors;
+  leaves.forEach((leaf,i) => leaf.setAttribute('fill', tones[Math.floor(i * tones.length / leaves.length)]));
+  cover.querySelector('use').setAttribute('fill', palette?.paper ?? '#ff4820');
+  cover.style.color = palette?.ink ?? '';
+}
+for (const link of links) {
+  link.addEventListener('focus', () => preview(link));
+  link.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') preview(link) });
+  link.addEventListener('pointerleave', () => preview(document.activeElement));
+}
+nav.addEventListener('focusout', e => preview(e.relatedTarget));
+function spread() {
+  const arc = angle.valueAsNumber;
+  angle.setAttribute('aria-valuetext', arc + ' 度');
+  deck.style.setProperty('--shadow', Math.min(1, arc / 80));
+  leaves.forEach((leaf,i) => leaf.setAttribute('transform', 'rotate(' + arc * (i / leaves.length - .5) + ')'));
+  cover.setAttribute('transform','rotate(' + arc * .5 + ')');
+}
+angle.addEventListener('input', spread);
+spread();
+let drag = null;
+function bearing(event) {
+  const pivot = document.querySelector('#pin').getScreenCTM();
+  return Math.atan2(event.clientX - pivot.e, pivot.f - event.clientY) * 180 / Math.PI;
+}
+cover.addEventListener('pointerdown', event => {
+  if (drag || event.button !== 0) return;
+  drag = { id:event.pointerId, start:angle.valueAsNumber, last:bearing(event), turn:0 };
+  cover.setPointerCapture(drag.id);
+});
+cover.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const next = bearing(event);
+  drag.turn += (next - drag.last + 540) % 360 - 180;
+  drag.last = next;
+  angle.value = Math.round(drag.start + 2 * drag.turn);
+  spread();
+});
+cover.addEventListener('pointerup', event => {
+  if (drag?.id === event.pointerId) drag = null;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && drag) cover.releasePointerCapture(drag.id);
+});
+cover.addEventListener('lostpointercapture', event => {
+  if (drag?.id !== event.pointerId) return;
+  angle.value = drag.start;
+  drag = null;
+  spread();
+});
+document.querySelector('.dial').hidden = false;
+const help = document.querySelector('.manual');
+const guide = document.getElementById('guide');
+const manual = document.querySelector('#manual-copy');
+const copyState = document.querySelector('#copy-state');
+let request = 0;
+function resetCopy() {
+  guide.querySelector('.copied')?.classList.remove('copied');
+  copyState.textContent = '';
+  manual.hidden = true;
+  return ++request;
+}
+help.addEventListener('click', () => {
+  guide.showModal();
+  guide.scrollTop = 0;
+});
+guide.addEventListener('close', () => {
+  resetCopy();
+  help.focus();
+});
+guide.addEventListener('click', async event => {
+  if (event.target === guide) {
+    const r = guide.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) guide.close();
+    return;
+  }
+  const button = event.target.closest('.command');
+  if (!button) return;
+  const task = button.querySelector('strong').lastChild.textContent;
+  const text = guide.querySelector('code').textContent + ' ' + task + '，' + button.querySelector('.phrase').textContent + '。';
+  const active = resetCopy();
+  try {
+    await navigator.clipboard.writeText(text);
+    if (active !== request) return;
+    button.classList.add('copied');
+    copyState.className = 'sr-only';
+    copyState.textContent = task + '指令已复制';
+  } catch {
+    if (active !== request) return;
+    copyState.className = '';
+    copyState.textContent = '无法自动复制，请手动复制下方指令。';
+    manual.value = text;
+    manual.hidden = false;
+    manual.focus();
+    manual.select();
+    manual.scrollIntoView({block:'nearest'});
+  }
+});
+</script>
+</body>
+</html>

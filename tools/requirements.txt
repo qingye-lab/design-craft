@@ -1,0 +1,3 @@
+# Maintainer checks only (Python 3.10+). The installed skill is plain Markdown.
+markdown-it-py>=3,<5
+PyYAML>=6,<7
