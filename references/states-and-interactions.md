@@ -4,13 +4,13 @@ Load when designing post-click workflows, on-demand expansion, async writes, bat
 
 ## 1. Arrival → Click → Loop Closure
 
-1. **Arrival owns orientation and selection.** Never default-open a detail drawer or pre-select row 1 on arrival just to prove a detail view exists (keep two panes open at arrival only when side-by-side comparison of two objects *is* the entire job, such as a file diff viewer). Let the primary stream or workspace breathe cleanly in single-line rhythm.
-2. **Post-click pairs cause and effect immediately.** When a user clicks an item to diagnose, edit, or decide, do **not** burn the top 150 px echoing list metadata (status, duration, size, protocol, timestamp, wrapped URL) as a multi-row billboard—the selected row in the list already carries identity. Use one compact single-line chrome bar (truncated single-line identifier + primary loop action + `•••` overflow for occasional utilities like `Copy cURL` / export + `×`), and immediately pair the **cause and effect** needed for the loop (e.g., Request and Response co-visible in a debugger rather than mutually exclusive tabs forcing back-and-forth memory).
-3. **Never shatter list rhythm or pre-mount lecture boxes.** Never splice full-width warning banners or temporary status strips into an ordered list. Never pre-mount a giant colored `原因：… / 修法：…` tutorial box before the user acts; show raw domain failure evidence in place (response body, offending field highlight, or a concise 1-line inline status bar when an action fails).
+1. **Arrival serves the primary job.** Do not open an empty detail pane or pre-select row 1 merely to prove a detail view exists; open a companion view upfront when side-by-side reading, comparison, time/schedule overview, or a prior human approval genuinely calls for it.
+2. **Post-click pairs cause and effect immediately.** When a user opens an item to diagnose, edit, or decide, do **not** burn the top 150 px echoing outer list metadata as a multi-row billboard. Keep chrome compact (fitting the device—single header row or bottom action bar, tucking only genuinely occasional utilities into overflow) and immediately pair the **cause and effect** needed for the loop (co-visible, never forcing tab-flipping between them).
+3. **Keep active lists stable and failure evidence local.** Never splice full-width warning banners or temporary status strips into an ordered list, and never pre-mount failure cards before the user acts; surface raw domain failure evidence cleanly at the point of failure.
 4. **Overlay & scope hygiene:**
-   - Choose the container by two questions: does the user still need to see what is underneath? (Yes → slide-over drawer, anchored popover, inline expand; No → modal sheet.) Must it block all other work? (Only then modal.)
+   - Keep needed context visible (inline, popover, drawer); go modal only when other work in that context must stop. Inside a blocking layer, a follow-up step (including a delete or discard confirmation) replaces the current content or expands in place; either way, going back keeps entered work and focus. Never stack a second blocking layer within one task, whatever it is called (system pickers, permission prompts, and native iOS/macOS/WeChat confirmations are exempt; browser confirm() is not).
    - Label handles with content + live state (`日志 · 1 条警告`), never vague `更多`. Restore focus, selection, and scroll on `Esc` or close.
-   - **Batch vs. item scope:** When items are checked for a batch action, float a compact dock with exact count and scope (`重发所选 2 条` / `导出 HAR`) and quiet competing single-item commands.
+   - **Batch vs. item scope:** When items are checked for a batch action, float a compact dock with exact count and scope (`重发所选 2 条`) and quiet competing single-item commands.
 
 ## 2. Every State Has a Next Useful Step
 
@@ -26,7 +26,7 @@ Load when designing post-click workflows, on-demand expansion, async writes, bat
 
 ## 3. Async Truth & Five Race Traps
 
-Acknowledge input within ~100 ms; guard pending actions against duplicates while unrelated work stays usable; never write on hover or pointer-down. Verify these five traps:
+Acknowledge input within ~100 ms; guard pending actions against duplicates while unrelated work stays usable; reserve room for the trigger's pending label so nearby targets stay put without clipping enlarged text; never write on hover or pointer-down. Verify these five traps:
 
 1. **Stale reply vs. newer edit:** Scope replies by object ID and revision—an older ACK must never mark a newer draft saved or clear another row's error.
 2. **Unknown timeout:** Show `"结果待确认"`, reconcile the specific operation/revision before offering a retry that could duplicate writes, and keep uncertainty visible if checks fail.
@@ -39,7 +39,7 @@ Acknowledge input within ~100 ms; guard pending actions against duplicates while
 - **Independent dimensions:** Configured, available, and observed states are separate (selected row with failed run; saved setting with revoked access). Keep selection, focus, outcome, and availability visually distinct without turning rows into badge soup, and state why disabled controls cannot run.
 - **Causal honesty:** If a run halts at step 3, mark steps 4–5 `"未运行"` with the stop rule. Test character and byte limits separately with mixed scripts.
 - **Irreversible actions:** Name verb, object, scope, and consequence (`永久删除 3 个文件`). Offer Undo only when it truly restores prior state; keep recovery reachable after brief notices fade. Distinguish closing a view, stopping local work, and canceling a remote job.
-- **Domain-authentic simulation, zero fake helpers:** Trigger demo failures naturally when the user clicks that action (e.g., replaying an invalid payload returns the server's real 422 JSON body)—never invent fake AI prose summaries or magic-fix buttons a real tool could not know, never pre-mount error cards on load, and never plant dashed developer checkboxes or demo disclaimers in product chrome.
+- **Domain-authentic simulation, zero fake helpers:** Trigger demo failures naturally when the user clicks that action (with the evidence a real product of this kind would return)—never invent fake AI prose summaries or magic-fix buttons a real tool could not know, never pre-mount error cards on load, and never plant dashed developer checkboxes or demo disclaimers in product chrome.
 - **Factual copy:** Write directly in the target language, keep domain terms/units, cut UI narration:
 
 | Vague | Factual (when true) | Why |

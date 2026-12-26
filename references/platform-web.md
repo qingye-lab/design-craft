@@ -1,6 +1,6 @@
 # Web: Layout, Input & Verification
 
-Load when targeting Web. Design for the actual browsers, containing panes, and input modes. **Preserve the task across input changes cleanly:** give drag/slider controls a clickable track, click-to-edit numeric readout, or arrow keys rather than bolting clunky `[-]`/`[+]` boxes onto both ends; never strand touch users behind shortcuts.
+Load when targeting Web. Design for the actual browsers, containing panes, and input modes. **Preserve the task across input changes cleanly:** give drag/slider controls a clickable track or click-to-edit numeric readout, plus arrow keys; never strand touch users behind shortcuts.
 
 ## 1. Baseline Defaults
 

@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #222;
+  background: #f2f2f2;
+}
+.wrap { width: min(1020px, 94%); margin: 0 auto; }
+.site-header {
+  background: #2c3e50;
+  color: #fff;
+  padding: 14px 0;
+}
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.logo { color: #fff; text-decoration: none; font-size: 20px; font-weight: bold; }
+.logo small { display: block; font-size: 12px; font-weight: normal; color: #ccc; }
+.nav a { color: #dce7f3; text-decoration: none; margin-left: 16px; }
+.nav a.active { color: #fff; text-decoration: underline; font-weight: bold; }
+main.wrap { background: #fff; padding: 18px; margin-top: 14px; border: 1px solid #d5d5d5; }
+.filter-box { background: #fafafa; border: 1px solid #ddd; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filter-box button { padding: 5px 10px; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+.filter-box button.on { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+table.sched { width: 100%; border-collapse: collapse; }
+table.sched th, table.sched td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+table.sched th { background: #eef1f5; }
+.full { color: #b00; font-weight: bold; }
+.btn { padding: 6px 12px; border: 1px solid #2c3e50; background: #2c3e50; color: #fff; cursor: pointer; text-decoration: none; display: inline-block; font-size: 13px; }
+.btn.sec { background: #fff; color: #2c3e50; }
+.btn:disabled { background: #aaa; border-color: #aaa; cursor: not-allowed; }
+.seat-grid { display: grid; grid-template-columns: repeat(9, 36px); gap: 6px; margin: 14px 0; }
+.seat { height: 34px; border: 1px solid #999; background: #fff; cursor: pointer; font-size: 12px; }
+.seat.taken { background: #ccc; color: #666; cursor: not-allowed; }
+.seat.picked { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+.seat.mine { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+.site-footer { font-size: 12px; color: #666; padding: 16px 0 28px; }
+.card-item { border: 1px solid #ddd; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }

@@ -68,15 +68,17 @@ python3 -m pip install -r tools/requirements.txt
 python3 tools/bundle.py
 python3 -B -m unittest discover -s tests
 python3 tools/bundle.py --build
-python3 tools/bundle.py --verify .tmp/design-craft-3.0.0.zip
+python3 tools/bundle.py --verify .tmp/design-craft-3.2.0.zip
 ```
 
-The build uses the version in `SKILL.md`, verifies the ZIP against the source files and prints its SHA-256. Check the actual design behavior separately with the [field cases](tests/field-cases.md).
+The build uses the version in `SKILL.md`, verifies the ZIP against the source files and prints its SHA-256. Check the actual design behavior separately with the [field cases](tests/field-cases.md) and the [blind comparison](tests/blind/README.md).
 
 For an optional browser regression check, use an environment with [Playwright for Python](https://playwright.dev/python/docs/intro) and its Chromium browser. Run `python3 tools/check_examples.py`. To select a compatible local Chromium, append `--executable /path/to/chromium`. The check uses a temporary profile offline. It exercises the examples and some layout constraints. It cannot tell you whether a fresh design is good.
 
 ## Versions
 
+- **3.2.0** — Deduplicates repeated visual bans across `SKILL.md` and references, explicitly separates the non-negotiable §1 Floor from overridable §4 form defaults (yield to rendered evidence without trading away clarity), and turns §3.2 exploration into real structural divergence (including timeline/calendar/inline alternatives rather than pre-eliminating against a checklist). Keeps all 3.1.0 fixes intact; verified across three model families on tool, creative, and 3D WebGL tasks (not yet formally blind-tested).
+- **3.1.0** (local build) — Small revision of 3.0.0. The version you liked and arrangements you approved outrank the skill's own defaults; rebuild comparisons include one direction that preserves the decisions that still apply; differing advice is shown beside your request when it matters. Replaces rules written for one debugging tool with general ones, and tightens stacked blocking layers, pending-button sizing, and redundant row stripes. A 4.0.0 rewrite was tried and dropped after losing its [blind comparisons](tests/blind/README.md); 3.1.0 itself has not been blind-tested.
 - **3.0.0** — Ground-up architecture refactor (~52% smaller than 2.7.2: `SKILL.md` + 7 orthogonal references). Centers the entire workflow on four first-principles questions (why the user opens it, who they are, resting view vs. post-click cause-and-effect view, and loop closure), 3-axis task classification, co-evolving structure & art direction, explicit rebuild gates with 2–3 distinct direction previews, contextual taste translation, quiet de-boxed controls with ~90% achromatic tool restraint and zero UI narration, 5 render-falsifiable 1-to-N craft rules, and live loop rework.
 - **2.7.2** (local build) — Preserves action hierarchy when space changes. Traces the visible shape through its layout parent and checks the effect of repetition. See the [layout inspection](tests/transfer/README.md#控件为什么变宽).
 - **2.7.1** (local build) — Checks the usable space left to each part of a control group before repeating it. Includes a [read-only inspection of neighboring text](tests/transfer/README.md#相邻文字是否互相遮挡) for testing.

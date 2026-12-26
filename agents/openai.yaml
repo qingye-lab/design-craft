@@ -4,7 +4,7 @@ interface:
   icon_small: "./assets/mark.svg"
   icon_large: "./assets/mark.svg"
   brand_color: "#C4361C"
-  default_prompt: "Use $design-craft to design, upgrade, or review this interface. Ground decisions in the product and real content, keep secondary detail out of the way, and verify the rendered result."
+  default_prompt: "Use $design-craft to design, upgrade, or review this interface. Ground decisions in the product, its real content, and what I have already approved, and verify the rendered result."
 
 policy:
   allow_implicit_invocation: true
